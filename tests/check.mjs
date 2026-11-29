@@ -1054,9 +1054,9 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
   const miss = PG410.filter(pg => { const h = read(pg + '.html'); const i = h.indexOf('<style id="v410-guide-d2">'), j = h.indexOf('<style id="v391-article">');
     return !(i > 0 && j > i && /:root\{--g410:var\(--ic-[a-z]+\)\}/.test(h) && /\.list li\{background:#FFFFFF!important;box-shadow:/.test(h) && /aside\.start\{background-color:#2458FF!important;background-image:radial-gradient\(/.test(h) && (h.match(/v410-guide-d2/g)||[]).length===1); });
   ok(/--ic-rtile:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2236%22%20height=%2236%22/.test(c410) && /--ic-rhouse:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2264%22%20height=%2264%22/.test(c410)
-     && /\.report-top\{[^}]*radial-gradient\(/.test(c410) && /\.d::before\{content:'';width:36px;height:36px;background-image:var\(--ic-rtile\)/.test(c410) && !/\.d::before\{[^}]*background-color/.test(c410)
+     && /\.report-top\{[^}]*radial-gradient\(/.test(c410) && /#cmpReportCard#cmpReportCard \.cs-top\{[^}]*radial-gradient\(/.test(c410) && /\.rr328-h::before\{content:'';[^}]*var\(--ic-rgrid\)/.test(c410) && /--ic-rgrid:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2228%22/.test(c410) && /\.d::before\{content:'';width:36px;height:36px;background-image:var\(--ic-rtile\)/.test(c410) && !/\.d::before\{[^}]*background-color/.test(c410)
      && !miss.length && /#viewAnswer|reportCard/.test(c410) && html.indexOf('<style id="v410-report-d2">')<html.indexOf('<style id="v401-dark">'),
-     'v410 규칙 — 저장 그림 아이콘은 크기 적힌 SVG · 가상 요소에 색 없음(html2canvas는 원래 문서 색을 읽음) · 안내 페이지 15개 D2 덩어리(v391 앞 · 주제 아이콘)', JSON.stringify({miss}));
+     'v410·v411 규칙 — 저장 그림 아이콘은 크기 적힌 SVG · (v411) 지도 격자 머리 아이콘 · 단지 비교 머리 그러데이션 · 가상 요소에 색 없음(html2canvas는 원래 문서 색을 읽음) · 안내 페이지 15개 D2 덩어리(v391 앞 · 주제 아이콘)', JSON.stringify({miss}));
 }
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
@@ -2906,11 +2906,16 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           let white=0;for(let x=top.right-R.left-84;x<top.right-R.left-20;x+=2)for(let y=top.bottom-R.top-82;y<top.bottom-R.top-18;y+=2){const p=px(x,y);if(p[0]>235&&p[1]>235&&p[2]>235)white++;}
           const tile=dr?px(dr.left-R.left+3,dr.top-R.top+dr.height/2):[0,0,0];
           const chip=card.querySelector('.report-deals .budget-delta');
-          return {tr,bl,white,tile,chip:chip?getComputedStyle(chip).backgroundColor:'',rows:card.querySelectorAll('.report-deals .d').length};});
+          const cc=document.getElementById('cmpReportCard');let cmp=null;
+          if(cc && typeof window.__cmpReportHtml==='function'){cc.innerHTML=window.__cmpReportHtml([{name:'검증단지A',dong:'검증동',lawd:'11590',jibun:'1',areaM2:84,amountMan:22000,buildYear:2012,y:2026,m:10,d:3},{name:'검증단지B',dong:'검증동',lawd:'11590',jibun:'2',areaM2:59,amountMan:21000,buildYear:2011,y:2026,m:9,d:21}]);
+            const cv2=await html2canvas(cc,{backgroundColor:null,scale:2,useCORS:true});const k2=cv2.width/cc.getBoundingClientRect().width,g2=cv2.getContext('2d'),C=cc.getBoundingClientRect(),T=cc.querySelector('.cs-top').getBoundingClientRect();
+            const p2=(x,y)=>Array.from(g2.getImageData(Math.round(x*k2),Math.round(y*k2),1,1).data).slice(0,3);
+            cmp={tr:p2(T.right-C.left-6,T.top-C.top+6),bl:p2(T.left-C.left+6,T.bottom-C.top-6)};}
+          return {tr,bl,white,tile,cmp,chip:chip?getComputedStyle(chip).backgroundColor:'',rows:card.querySelectorAll('.report-deals .d').length};});
         await c410.close();
       }
-      const okShot=s=>s && s.rows>=1 && (s.tr[0]+s.tr[1]+s.tr[2])>(s.bl[0]+s.bl[1]+s.bl[2])+60 && s.white>=20 && s.tile[2]>=240 && s.tile[0]>=225 && s.tile[0]<=245;
-      ok(okShot(shots410.light) && okShot(shots410.dark), 'v410 이미지 저장 그림 — 머리 그러데이션 · 입체 집 · 거래 줄 아이콘 칸 옅은 파랑(밝게 · 다크 모두 — 다크에서도 그림은 밝게)', JSON.stringify(shots410));
+      const okShot=s=>s && s.rows>=1 && (s.tr[0]+s.tr[1]+s.tr[2])>(s.bl[0]+s.bl[1]+s.bl[2])+60 && s.white>=20 && s.tile[2]>=240 && s.tile[0]>=225 && s.tile[0]<=245 && s.cmp && (s.cmp.tr[0]+s.cmp.tr[1]+s.cmp.tr[2])>(s.cmp.bl[0]+s.cmp.bl[1]+s.cmp.bl[2])+60;
+      ok(okShot(shots410.light) && okShot(shots410.dark), 'v410·v411 이미지 저장 그림 — 머리 그러데이션 · 입체 집 · 거래 줄 아이콘 칸 옅은 파랑 · (v411) 단지 비교 그림 머리 그러데이션(밝게 · 다크 모두 — 다크에서도 그림은 밝게)', JSON.stringify(shots410));
       const g410=await browser.newContext({viewport:{width:390,height:844}});const gq=await g410.newPage();
       await gq.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();let pn=u.pathname==='/'?'/index.html':u.pathname;if(!path.extname(pn))pn+='.html';const file=path.resolve(ROOT,'.'+pn);if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
       const gres={};
