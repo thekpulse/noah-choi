@@ -1080,6 +1080,18 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
      && html.indexOf('<style id="v413-unify">')<html.indexOf('<style id="v401-dark">'),
      'v413 규칙 — 홈 대표 거래 hidden이면 숨김 · 실패 때 요약 카드 「다시 불러오기」(목록 단추를 누름 · 조회 추가 없음) · 필터 칩 테 없음 · 비교함 담기 아이콘 · 네이버 돋보기 · 지도 상세 시트에도 같은 단추 · 담아 둔 집 떠 있는 카드 + 아이콘 · 부대비용 막대 회색 · 25개 구 단추 흰 바탕 유지(v337) · 부대비용 금액 밑줄 유지(v386) · 목록 줄 꾸밈 없음 유지(v369) · 다크 덩어리보다 앞');
 }
+// 101) v414 — 고른 상태 파란 테 2px · 카드 안 보조 단추 회색 면 #E6EBF3 · 페이지 위 흰 단추 그림자 · 지도 상세 시트(이 가격으로 사면 · 알약 · 막대 · 비교표 단추 · 거래가 흐름 줄) · 몰린 지도 알약 숨김
+{
+  const c414 = ((html.match(/<style id="v414-contrast">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const s412b = ((html.match(/<script id="v412-map-pills">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sel = (c414.match(/([^{}]*)\{background:#E5EDFF!important;border-color:transparent!important;box-shadow:inset 0 0 0 2px #2458FF!important/) || [,''])[1];
+  ok(['#dealRegions .chip.is-on','#dealMapRange button[aria-pressed="true"]','#dealChips .chip.sm.is-on','#qSheet#qSheet .chip.is-cmp330','#qSheet#qSheet .zonecard.is-on','.cmp-btn[aria-pressed="true"]'].every(x=>sel.includes(x))
+     && /#reach328Go\{background:#E6EBF3!important;border:0!important;box-shadow:none!important\}/.test(c414) && /#cmpBar\{background:#FFFFFF!important/.test(c414)
+     && /#dealMapDetail#dealMapDetail \.deal-afford\{background:#F6F8FC!important;border:0!important/.test(c414) && /#dealMapDetail#dealMapDetail \.wf362 \.wf-bar\{position:relative!important;height:8px!important/.test(c414) && /\.yk-area li>b\{display:block!important/.test(c414)
+     && /\.flow358 \.f-join\{margin:8px 0 20px!important;padding-top:10px!important\}/.test(c414) && /\.yk-map-group\.is-crowd412\{visibility:hidden!important/.test(c414) && /is-crowd412/.test(s412b) && /LIMIT=56/.test(s412b) && /mineName/.test(s412b) && !/fetch\(|apt-price/.test(s412b) && !/\.5px/.test(c414)
+     && html.indexOf('<style id="v414-contrast">')<html.indexOf('<style id="v401-dark">'),
+     'v414 규칙 — 고른 상태(지역 비교 칩 · 지역 시트 비교 칩 · 서울 칸 · ±% · 필터 칩 · 비교함 담김) 파란 안쪽 테 2px · 카드 안 보조 단추 #E6EBF3 · 비교함 줄 흰 면 · 지도 상세 시트 정리 · 몰린 알약 숨김(매수 지역 먼저 · 56px까지만 옮김) · 다크 덩어리보다 앞');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1183,7 +1195,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       reach328Budget=await page.evaluate(()=>dealBudgetFor('11320'));
       ok(await page.evaluate(()=>{renderReport(LASTVIEW);const b=document.getElementById('rReach328');return !!b && b.hidden && !b.innerHTML;}), 'v332 조회 전 — 저장 이미지에 격자 없음(이전과 같은 이미지)');
       const v337a=await page.evaluate((nb354)=>{const g=document.getElementById('reach328Go'),m=document.getElementById('marketOpen');const c=e=>getComputedStyle(e).backgroundColor;return {go:c(g),market:m&&m.offsetParent?c(m):null,sym:(()=>{const e=document.querySelector('#reach328Title .section-symbol');return !!e && (getComputedStyle(e).backgroundImage.startsWith('url(') || !!e.querySelector('svg'));})(),symW:Math.round(document.querySelector('#reach328Title .section-symbol').getBoundingClientRect().width),nbW:nb354};},nb354); /* v340 — 고정 30px 대신 옆 카드 아이콘과 비교 */
-      ok(v337a.go==='rgb(255, 255, 255)' && v337a.go!==v337a.market && v337a.sym && v337a.symW>0 && v337a.symW===v337a.nbW, 'v337 조회 버튼은 흰 버튼(파란 큰 버튼과 겹치지 않음) · 카드 머리에 홈 카드와 같은 크기의 아이콘(v354 실거래 탭에서)', JSON.stringify(v337a));
+      ok(v337a.go==='rgb(230, 235, 243)' /* v414 — 흰 카드 안 흰 단추(대비 1.00) → 회색 면(파랑 아님 — v337 뜻 그대로) */ && v337a.go!==v337a.market && v337a.sym && v337a.symW>0 && v337a.symW===v337a.nbW, 'v337 조회 버튼은 회색 면 단추(v414 · 파란 큰 버튼과 겹치지 않음) · 카드 머리에 홈 카드와 같은 크기의 아이콘(v354 실거래 탭에서)', JSON.stringify(v337a));
       // v344 — 누르기 전: 구 이름만 있는 회색 격자(읽기 도구에는 숨김) · 진짜 격자와 같은 칸 배치 · 이 격자를 눌러도 조회는 버튼과 같음.
       const v344a=await page.evaluate(()=>{const p=document.getElementById('reach344Preview');const t=p?[...p.querySelectorAll('.reach328-tile')]:[];
         return {vis:!!p&&!p.hidden&&p.getBoundingClientRect().height>0,aria:p&&p.getAttribute('aria-hidden'),n:t.length,names:t.map(x=>x.textContent).join(),want:REACH_TILES.map(x=>x[1]).join(),pos:t.map(x=>x.style.gridColumn+'/'+x.style.gridRow).join(),wantPos:REACH_TILES.map(x=>x[2]+'/'+x[3]).join(),before:p&&p.compareDocumentPosition(document.getElementById('reach328Go'))===4};});
@@ -2429,7 +2441,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(400); bad.push(...await noLine('#viewDeals .deal-budget, #dealList, #dealFilterBtn, #dealMore, #viewDeals .dd-region'));
         await q.evaluate(()=>window.yk208Navigate('compare')); await q.waitForTimeout(350); bad.push(...await noLine('#app .v208-empty'));
         const W='rgb(241, 244, 248)';
-        ok(bg.every(c=>c===W) && ls===-0.03 && !bad.length && fld===W && /rgb\(36, 88, 255\) 0px 0px 0px 2px inset/.test(foc) && /\|none\|rgba\(0, 0, 0, 0\)$/.test(foc) && chip[0]===W && chip[1]==='rgb(237, 242, 255)' && (width>=960 || /rgba\(16, 24, 40, 0\.1\) 0px 8px 24px/.test(nav)) && !e390.length,
+        ok(bg.every(c=>c===W) && ls===-0.03 && !bad.length && fld===W && /rgb\(36, 88, 255\) 0px 0px 0px 2px inset/.test(foc) && /\|none\|rgba\(0, 0, 0, 0\)$/.test(foc) && chip[0]==='rgb(230, 235, 243)' /* v414 — 카드 · 시트 안 칩 면 #F1F4F8 → #E6EBF3(흰 바탕과 대비 1.10 → 1.20 · 선 없이 면은 그대로) */ && chip[1]==='rgb(237, 242, 255)' && (width>=960 || /rgba\(16, 24, 40, 0\.1\) 0px 8px 24px/.test(nav)) && !e390.length,
            `v390 ${width}px 선 대신 면 — 배경 #F1F4F8 · 카드/시트/칩/입력/하단 탭 테두리 없음 · 입력 면 · 포커스 파랑 한 겹 · 지역 칩 면 · 제목 자간 -.03em`, JSON.stringify({bg,ls,bad:[...new Set(bad)].slice(0,10),fld,foc,chip,nav:nav.slice(0,90),e390}));
         await c390.close();
       }
@@ -2471,7 +2483,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           const leg=f.querySelector('.f-leg'),loan=f.querySelector('.f-loan .f-v')||f.querySelectorAll('.f-leg .f-v')[1];const lr=leg.getBoundingClientRect();const steps=f.querySelectorAll('.f-step');
           const b=getComputedStyle(j,'::before').content,a=getComputedStyle(j,'::after').content;
           return {lines:b+'|'+a,labL:Math.round(lab.left-lr.left),valR:Math.round(t.getBoundingClientRect().right-lr.right),fz:parseFloat(getComputedStyle(t).fontSize),sh:getComputedStyle(j).boxShadow,gap:Math.round(steps[1].getBoundingClientRect().top-j.getBoundingClientRect().bottom),total:t.textContent.trim()};});
-        ok(/^(none|normal)\|(none|normal)$/.test(r.lines) && Math.abs(r.labL)<=1 && Math.abs(r.valR)<=1 && r.fz===16 && /rgb\(238, 241, 245\) 0px 1px 0px 0px inset/.test(r.sh) && r.gap>=28 && /억|만원/.test(r.total) && !e392.length,
+        ok(/^(none|normal)\|(none|normal)$/.test(r.lines) && Math.abs(r.labL)<=1 && Math.abs(r.valR)<=1 && r.fz===16 && /rgb\(238, 241, 245\) 0px 1px 0px 0px inset/.test(r.sh) && r.gap>=18 && r.gap<=24 /* v414 — 합계 아래 28 → 20(오너 「여백이 커 보여」) */ && /억|만원/.test(r.total) && !e392.length,
            `v392 ${width}px 합계 한 행 — 양옆 선 없음 · 「합계」 왼쪽 · 금액 오른쪽 끝 맞춤 · 16px · 위 나눔선 · ② 앞 ${r.gap}px`, JSON.stringify({...r,e392}));
         await c392.close();
       }
@@ -2522,7 +2534,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(400); await q.evaluate(()=>{const p=document.getElementById('dealMapPanel');p.hidden=false;}); await q.waitForTimeout(150);
         const mp=await q.evaluate(()=>{const root=document.getElementById('dealMapPanel');const L=[root,...root.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.id!=='v208Status').filter(e=>{const cs=getComputedStyle(e);return ['Top','Right','Bottom','Left'].some(sd=>parseFloat(cs['border'+sd+'Width'])>0&&cs['border'+sd+'Style']!=='none'&&!/rgba\(\d+, \d+, \d+, 0\)/.test(cs['border'+sd+'Color']))&&!e.matches('i,span.caret,.chev,.chev-r');}).map(e=>e.id||e.className||e.tagName);
           const rb=[...document.querySelectorAll('#dealMapRange button')].map(b=>(b.getAttribute('aria-pressed')==='true'?'on:':'')+getComputedStyle(b).backgroundColor);return {L,rb};});
-        ok((width<1025||head==='none') && fl.length===2 && fl.every(x=>Math.abs(x.mid)<=1&&(x.echo==='none'||Math.abs(x.echo)<=1)) && tags.length>=2 && tags.every(t=>/\|line$/.test(t)) && !mp.L.length && mp.rb.every(c=>/^on:rgb\(237, 242, 255\)$|^rgb\(241, 244, 248\)$/.test(c)) && !e394.length,
+        ok((width<1025||head==='none') && fl.length===2 && fl.every(x=>Math.abs(x.mid)<=1&&(x.echo==='none'||Math.abs(x.echo)<=1)) && tags.length>=2 && tags.every(t=>/\|line$/.test(t)) && !mp.L.length && mp.rb.every(c=>/^on:rgb\(229, 237, 255\)$|^rgb\(230, 235, 243\)$/.test(c)) /* v414 — ±칩 면 #E6EBF3 · 고름 #E3EBFF + 파란 테 */ && !e394.length,
            `v394 ${width}px 오너 지적 — 기준/비교 꼬리표 테두리 · 금액 숫자 세로 가운데 · 「15억원」 줄 맞춤 · 머리 그림 선 없음 · 지도 카드 선 없음 · ±칩 면`, JSON.stringify({head,fl,tags,mp,e394}));
         await c394.close();
       }
@@ -3018,8 +3030,49 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       }
       const f=res413.fail||{}, o=res413.ok||{}; const dk=(res413.dark||'').match(/\d+/g)||[];
       ok(f.hd && f.hd.hidden && f.hd.disp==='none' && f.vis==='rgb(36, 88, 255)' && f.more>=1 && !res413.failErr, 'v413 조회 실패 — 홈 대표 거래 자리표시 숨김 · 실거래 탭 지도 보기에서도 「다시 불러오기」 · 누르면 다시 조회', JSON.stringify(f));
-      ok(o.sh==='true|0px|36px' && o.bar==='rgb(125, 138, 160)' && /rgba\(0, 0, 0, 0\)\|rgb\(255, 255, 255\)/.test(o.chip) && o.cmp==='22px|url(|0px|none' && o.nv==='20px|url(' && o.go==='rgb(241, 244, 248)|0px' && !res413.okErr
+      ok(o.sh==='true|0px|36px' && o.bar==='rgb(125, 138, 160)' && /rgba\(0, 0, 0, 0\)\|rgb\(255, 255, 255\)/.test(o.chip) && o.cmp==='22px|url(|0px|none' && o.nv==='20px|url(' && o.go==='rgb(230, 235, 243)|0px' /* v414 — 카드 안 보조 단추 #E6EBF3 */ && !res413.okErr
          && dk.length>=3 && +dk[0]>200 && +dk[1]>200 && Math.abs(+dk[2]-+dk[0])<40, 'v413 390px — 담아 둔 집 그림자 + 아이콘 36 · 부대비용 막대 회색 · 필터 칩 테 없음 흰 바탕 · 비교함 담기 아이콘(☆ 숨김) · 네이버 돋보기 · 지도 상세 시트 단추 회색 면 · 다크 「금리가 달라지면」 밝은 회색', JSON.stringify(res413));
+    }
+    // v414 — 실측(390 밝게): 지역 비교 칩 · 지역 시트 비교 칩 고른 상태 = 파란 안쪽 테 2px / 카드 안 보조 단추 회색 면 / 지도 상세 시트 — 이 가격으로 사면 면 · 알약 · 막대 8px · 거래가 흐름 건수 줄 바꿈 / 같은 자리에 알약 4개 → 2 · 3번째는 위아래로 비키고 4번째는 숨김 · 서로 안 겹침
+    {
+      const c414=await browser.newContext({viewport:{width:390,height:844}});const q=await c414.newPage();const e414=[];q.on('pageerror',e=>e414.push(e.message));
+      await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='oapi.map.naver.com')return route.fulfill({contentType:'text/javascript',body:FAKE_NAVER_338});if(u.hostname!=='yeongkkeul.test')return route.abort();
+        if(u.pathname==='/api/apt-price'){return route.fulfill({json:{ok:true,items:[0,1,2,3,4,5,6,7].map(i=>({name:'검증단지'+(i%4),dong:['상도동','흑석동','사당동','대방동'][i%4],jibun:String(101+i%4),areaM2:84,amountMan:[15000,18000,19000,21000,16000,17000,20000,22000][i],buildYear:2015,floor:5,y:2026,m:11,d:1+i})),total:8}});}
+        if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+        const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+      await q.evaluate(()=>{Object.assign(S,{cash:20000,income:7000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+      await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(500);
+      const r414=await q.evaluate(async()=>{const cs=(e,p)=>e?getComputedStyle(e,p||null):null;const out={};const wait=ms=>new Promise(r=>setTimeout(r,ms));
+        window.yk208Navigate('map');await wait(1000);
+        const rb=document.querySelector('[data-dd-region]');if(rb){rb.click();await wait(300);}
+        const on=document.querySelector('#dealRegions .chip.is-on'),off=document.querySelector('#dealRegions .chip:not(.is-on)');out.regOn=on?cs(on).boxShadow+'|'+cs(on).backgroundColor:'-';out.regOff=off?cs(off).backgroundColor:'-';
+        if(rb) rb.click();
+        const mt=document.getElementById('dealMapTab');if(mt&&mt.getClientRects().length){mt.click();await wait(700);}
+        const lab=[...document.querySelectorAll('#dealMap .yk-map-label')].find(b=>b.__ykDeal);const d=lab?lab.__ykDeal:null;if(d&&window.__ykMap&&window.__ykMap.focusKey){window.__ykMap.focusKey(dealSameKey(d));await wait(700);}
+        const md=document.getElementById('dealMapDetail');
+        if(md&&!md.hidden){const t=md.querySelector('[data-trend-open]');if(t){t.click();await wait(400);}
+          const af=md.querySelector('.deal-afford'),bd=md.querySelector('.budget-delta'),wb=md.querySelector('.wf362 .wf-bar'),lb=md.querySelector('.yk-area li>b'),cb=md.querySelector('.cmp-save .cmp-btn');
+          out.af=af?cs(af).backgroundColor+'|'+cs(af).borderTopWidth:'-';out.bd=bd?cs(bd).backgroundColor:'-';out.wb=wb?cs(wb).height:'-';out.lb=lb?cs(lb).display:'-';out.cb=cb?cs(cb).backgroundColor:'-';
+          const cl=md.querySelector('.yk-sheet-close');if(cl)cl.click();await wait(300);} else out.md='closed';
+        window.__ykMap.setLayer('area');await wait(400);
+        const v=[...document.querySelectorAll('#dealMap .yk-map-group')].filter(b=>!b.hidden&&b.getClientRects().length);out.n=v.length;
+        if(v.length>=4){for(let i=1;i<v.length;i++){v[i].style.left=v[0].style.left;v[i].style.top=v[0].style.top;}await wait(400);
+          const vis=v.filter(b=>!b.classList.contains('is-crowd412'));out.visCss=v.filter(b=>getComputedStyle(b).visibility==='hidden').length;out.hid=v.filter(b=>b.classList.contains('is-crowd412')).length;
+          const R=vis.map(b=>b.getBoundingClientRect());let ov=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],c=R[j];if(a.left<c.right&&a.right>c.left&&a.top<c.bottom&&a.bottom>c.top)ov++;}out.ov=ov;out.vis=vis.length;
+          window.__fakeMap._place();await wait(400);out.after=v.filter(b=>b.classList.contains('is-crowd412')).length;}
+        return out;});
+      await q.evaluate(()=>{openQ(2,'region');}); await q.waitForTimeout(400);
+      const pick=async t=>q.evaluate(t=>{const e=[...document.querySelectorAll('#qSheet button.chip')].find(x=>x.textContent.trim().endsWith(t));if(e)e.click();return !!e;},t);
+      await q.evaluate(()=>{const z=[...document.querySelectorAll('#qSheet .zonecard')].find(x=>x.textContent.trim()==='서울');if(z&&!z.classList.contains('is-on'))z.click();}); await q.waitForTimeout(300);
+      await pick('성동구'); await q.waitForTimeout(300);
+      r414.sheet=await q.evaluate(()=>{const c=document.querySelector('#qSheet .chip.is-cmp330'),o=document.querySelector('#qSheet .chip:not(.is-cmp330):not(.is-base330)');return (c?getComputedStyle(c).boxShadow:'-')+'|'+(o?getComputedStyle(o).backgroundColor:'-');});
+      await c414.close();
+      const SEL='rgb(36, 88, 255) 0px 0px 0px 2px inset';
+      ok(r414.regOn.startsWith(SEL) && r414.regOn.endsWith('rgb(229, 237, 255)') && r414.regOff==='rgb(230, 235, 243)' && r414.sheet.startsWith(SEL) && r414.sheet.endsWith('rgb(230, 235, 243)')
+         && r414.af==='rgb(246, 248, 252)|0px' && r414.bd==='rgb(237, 242, 255)' && r414.wb==='8px' && r414.lb==='block' && r414.cb==='rgb(230, 235, 243)'
+         && r414.n>=4 && r414.vis===3 && r414.hid===r414.n-3 && r414.visCss>=r414.hid && r414.ov===0 && r414.after===0 && !e414.length,
+         'v414 390px — 지역 비교 칩 · 지역 시트 비교 칩 고른 상태 파란 테 2px · 안 고른 칩 회색 면 #E6EBF3 · 지도 상세 시트(면 · 알약 · 막대 8px · 건수 줄 바꿈 · 비교함 담기 회색 면) · 같은 자리에 알약 N개 → 3개(제자리 · 아래 · 위)만 두고 나머지 숨김 · 겹침 0 · 제자리면 숨김 없음', JSON.stringify(r414)+' '+e414.join('|'));
     }
     ok(!errors.length,'v321 브라우저 JavaScript 실행 오류 없음',errors.join('\n'));
   }finally{await browser.close();}
