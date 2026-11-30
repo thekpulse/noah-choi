@@ -1131,6 +1131,12 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
      && html.indexOf('<script id="v417-names">')<html.indexOf('<style id="v401-dark">'),
      'v417 규칙 — 동 범위 · 괄호 동 · 끝 3~4자리 동만 뗌(1단지 · (1차) · 역삼1동 · 「101동 12층」은 그대로) · 화면 영역에서만 · 원래 이름 title · 조회 · 저장 그대로', cases);
 }
+// 105) v418 — v416 손질 스크립트가 늦게 생기는 요소(「사면」 줄 #heroFit408)를 놓치던 것: 처음 있던 요소만 지켜봄 → 문서 전체
+{
+  const s416b = ((html.match(/<script id="v416-tidy">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok(/new MutationObserver\(queue\)\.observe\(document\.body,\{childList:true,subtree:true,characterData:true\}\)/.test(s416b) && !/\['heroDeals','heroFit408'/.test(s416b),
+     'v418 규칙 — v416 손질은 문서 전체를 지켜봄(늦게 만들어지는 「사면」 줄도 덩어리 처리)');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3192,13 +3198,15 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         return {bills:bi(steps[1],'::before')===v('bills'),chart:bi(document.querySelector('#easyMarket .m358'),'::before')===v('chart'),sub:getComputedStyle(hd,'::before').content,rows,
           stat:st&&!st.hidden?st.innerText.replace(/\s+/g,' '):'',ctx:ctx.innerText,svgH:sv?Math.round(sv.getBoundingClientRect().height):0,grad:sv?!!sv.querySelector('rect[fill="url(#u416)"]'):false,
           fit:fit?fit.querySelectorAll('.nw416').length:0,note:(document.querySelector('.sh233-note')||{}).textContent||''};});
+      /* v418 — 「사면」 줄을 지우고 늦게 다시 만들어도 덩어리 처리가 붙는지(처음 관찰 대상에 없던 요소) */
+      r.fitLate=await q.evaluate(async()=>{const f=document.getElementById('heroFit408');if(!f)return -1;const html=f.innerHTML.replace(/<span class="nw416">([^<]*)<\/span>/g,'$1').replace(/ class="nw416"/g,'');const par=f.parentNode,nx=f.nextSibling;f.remove();delete f.dataset.fit416;await new Promise(r=>setTimeout(r,150));const g=document.createElement('p');g.id='heroFit408';g.className='hero-fit408';g.innerHTML=html;par.insertBefore(g,nx);await new Promise(r=>setTimeout(r,300));return g.querySelectorAll('.nw416').length;});
       await q.locator('[data-v208-tab="map"]').click(); await q.waitForTimeout(1000);
       const lst=await q.evaluate(()=>[...document.querySelectorAll('#dealList .deal .nm')].map(n=>n.innerHTML).join('|'));
       await q.locator('[data-v208-tab="compare"]').click(); await q.waitForTimeout(800);
       const cmp=await q.evaluate(()=>({lead:(()=>{const e=document.querySelector('#cmpBody>.cmp-lead>small');return e?getComputedStyle(e).display:'none';})(),sm:[...document.querySelectorAll('#cmpBody .cmp-label256 small')].map(x=>x.textContent.trim()).join('|'),note:(document.querySelector('#cmpBody .cmp-note')||{}).textContent||''}));
       await c416.close();
       const R=r, rowsOK=R.rows.length>=3 && R.rows.every(x=>x.sameRow&&x.subBelow&&x.gapBelow&&(x.ic==='none'||x.ic==='normal')&&x.py) && R.rows.some(x=>/^옥수파크힐스$/.test(x.nm.replace(/<[^>]+>/g,'').trim())) /* v417 — 동 범위는 떼고 아파트 이름만 */;
-      ok(R.bills && R.chart && (R.sub==='none'||R.sub==='normal') && rowsOK && /^\d+% 거래가 내 예상 집값 이하$/.test(R.stat) && !/예상 집값 이하/.test(R.ctx) && /최근 3개월/.test(R.ctx) && R.svgH===112 && R.grad && R.fit>=2 && !/부대비용은 비교표에서/.test(R.note) && /막대/.test(R.note)
+      ok(R.bills && R.chart && (R.sub==='none'||R.sub==='normal') && rowsOK && /^\d+% 거래가 내 예상 집값 이하$/.test(R.stat) && !/예상 집값 이하/.test(R.ctx) && /최근 3개월/.test(R.ctx) && R.svgH===112 && R.grad && R.fit>=2 && R.fitLate>=2 && !/부대비용은 비교표에서/.test(R.note) && /막대/.test(R.note)
          && /(^|\|)옥수파크힐스(\||$)/.test(lst.replace(/<[^>]+>/g,'')) && !/\d{2,4}동/.test(lst.replace(/<[^>]+>/g,'')) && cmp.lead==='none' && /^부대비용 포함(\||$)/.test(cmp.sm) && !/내 현금과 비교/.test(cmp.sm) && !/담을 때의 실거래입니다/.test(cmp.note) && /참고용 예상치/.test(cmp.note) && !e416.length,
          'v416 390px — 지출 5만원권 · 실거래 그래프 아이콘 · 큰 숫자 「N% 거래가 내 예상 집값 이하」 · 요약 문장은 범위 · 기간만 · 그래프 112 · 그러데이션 · 대표 거래 = 이름 ··· 거래가 / 지역 · 평 / 알약(소제목 · 아이콘 없음) · (v417) 동 범위 뗀 아파트 이름(홈 · 목록) · 「사면」 줄 덩어리 · 사족 4곳 감춤(법적 안내 그대로)', JSON.stringify({R,lst:lst.slice(0,300),cmp}).slice(0,2500));
     }
