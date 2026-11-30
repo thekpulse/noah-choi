@@ -1058,6 +1058,28 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
      && !miss.length && /#viewAnswer|reportCard/.test(c410) && html.indexOf('<style id="v410-report-d2">')<html.indexOf('<style id="v401-dark">'),
      'v410·v411 규칙 — 저장 그림 아이콘은 크기 적힌 SVG · (v411) 지도 격자 머리 아이콘 · 단지 비교 머리 그러데이션 · 가상 요소에 색 없음(html2canvas는 원래 문서 색을 읽음) · 안내 페이지 15개 D2 덩어리(v391 앞 · 주제 아이콘)', JSON.stringify({miss}));
 }
+// 99) v412 — 「비교」 탭 D2(오너 「비교표도 통일감 있게」) · 지도 구·동 알약 겹침 비켜 놓기(오너 캡처 — 성동구 · 광진구)
+{
+  const c412 = ((html.match(/<style id="v412-compare-d2">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const s412 = ((html.match(/<script id="v412-map-pills">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok(/\.cmp-lead\{[^}]*radial-gradient\(/.test(c412) && /\.cmp-lead::after\{[^}]*var\(--ic-coin\)/.test(c412) && /\.v253-compare-scroll\{border:0!important;[^}]*box-shadow:0 2px 6px/.test(c412) && /\.cmp-card[^{]*\{border:0!important;border-top:0!important/.test(c412)
+     && /tr\.cmp-group:has\(\+tr\.cmp-k\+tr\.cmp-hero\) \.cmp-label256::before\{background-image:var\(--ic-coin\)/.test(c412) && /\.cmp-pill\.is-short\{color:#C2410C/.test(c412) && /a\.cmp-naver::before\{[^}]*var\(--ic-search\)/.test(c412) && !/\.5px/.test(c412)
+     && /style\.translate=/.test(s412) && !/\.style\.transform\s*=/.test(s412) && !/fetch\(|apt-price|track\(/.test(s412) && /attributeFilter/.test(s412) && /LIMIT=56/.test(s412)
+     && html.indexOf('<style id="v412-compare-d2">')<html.indexOf('<style id="v401-dark">'),
+     'v412 규칙 — 비교 탭: 파란 요약 카드 + 동전 · 표 흰 카드 그림자(테두리 없음) · 단지 머리 위 색 띠 없음 · 묶음 머리 아이콘(구입 자금 = 동전) · 부족 알약 주황 · 네이버 단추 돋보기 / 지도 알약: translate로만 비킴(지도 SDK의 transform 그대로) · 최대 56px · 조회 · 기록 추가 없음 · 다크 덩어리보다 앞');
+}
+// 100) v413 — 「구석구석 통일성」: 홈 대표 거래 숨김 존중 · 실패 때 요약 카드 「다시 불러오기」 · 필터 칩 v390 면 · 비교함 담기 아이콘 · 네이버 단추 · 지도 시트 단추 · 담아 둔 집 D2 · 부대비용 막대 회색 · 다크 글자색
+{
+  const c413 = ((html.match(/<style id="v413-unify">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const s413 = ((html.match(/<script id="v413-unify">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok(/#heroDeals\[hidden\]\{display:none!important\}/.test(c413) && /\.retry413\{/.test(c413) && /#dealChips \.chip\.sm:not\(\.is-on\)[^{]*\{background:#FFFFFF!important;border-color:transparent!important/.test(c413)
+     && /\.cmp-btn::before[^{]*\{content:''!important;[^}]*var\(--ic-compare\)/.test(c413) && /\.cmp-btn i[^{]*\{display:none!important\}/.test(c413) && /a\.deal-naver::before[^{]*\{[^}]*var\(--ic-search\)/.test(c413)
+     && /#dealMapDetail#dealMapDetail \.yk-sheet-go/.test(c413) && /#dealMapDetail#dealMapDetail \.cmp-save \.cmp-btn/.test(c413) && /#savedHomes233\{border:0!important;[^}]*box-shadow:0 2px 6px/.test(c413) && /#savedHomes233>header h2::before\{[^}]*var\(--ic-compare\)/.test(c413)
+     && /\.v288-costbar \.bar i:nth-child\(1\)\{background:#7D8AA0!important\}/.test(c413) && /#reach328Go\{border:0!important;background:#FFFFFF!important/.test(c413) && !/\.amt:has/.test(c413) && !/button\.deal::before/.test(c413) && !/\.5px/.test(c413)
+     && /getElementById\('retryDeals'\)/.test(s413) && /\.click\(\)/.test(s413) && !/fetch\(|apt-price|track\(/.test(s413) && /DEAL\.status==='error'/.test(s413)
+     && html.indexOf('<style id="v413-unify">')<html.indexOf('<style id="v401-dark">'),
+     'v413 규칙 — 홈 대표 거래 hidden이면 숨김 · 실패 때 요약 카드 「다시 불러오기」(목록 단추를 누름 · 조회 추가 없음) · 필터 칩 테 없음 · 비교함 담기 아이콘 · 네이버 돋보기 · 지도 상세 시트에도 같은 단추 · 담아 둔 집 떠 있는 카드 + 아이콘 · 부대비용 막대 회색 · 25개 구 단추 흰 바탕 유지(v337) · 부대비용 금액 밑줄 유지(v386) · 목록 줄 꾸밈 없음 유지(v369) · 다크 덩어리보다 앞');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1308,6 +1330,16 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await page.evaluate(()=>window.__ykMap.setLayer('deal'));await page.waitForTimeout(300);
       const d3=await read();
       ok(d3.gu['도봉구'].basis==='shown' && d3.gu['도봉구'].median===d3.budget && d3.gu['강남구'].hidden===true, 'v338 단지 보기로 돌아오면 다시 범위 안 중앙값');
+      // v412 — 구 알약 두 개를 같은 자리에 겹쳐 놓으면(가짜 지도의 마커 = 알약 자체 · left/top) 뒤쪽 알약이 아래로 비켜 겹치지 않음 · 제자리로 돌리면 비킴도 풀림.
+      await page.evaluate(()=>window.__ykMap.setLayer('area')); await page.waitForTimeout(300);
+      const p412=await page.evaluate(async()=>{const vis=()=>[...document.querySelectorAll('#dealMap .yk-map-group')].filter(b=>!b.hidden&&b.getClientRects().length);
+        const v=vis(); if(v.length<2) return {n:v.length,all:document.querySelectorAll('#dealMap .yk-map-group').length,hid:[...document.querySelectorAll('#dealMap .yk-map-group')].map(b=>b.hidden+'/'+b.getClientRects().length+'/'+b.dataset.level).join(','),lv:window.__ykMap.level()};
+        v[1].style.left=v[0].style.left; v[1].style.top=v[0].style.top; await new Promise(r=>setTimeout(r,350));
+        const a=v[0].getBoundingClientRect(),b=v[1].getBoundingClientRect(); const apart=!(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top);
+        const moved=[v[0],v[1]].map(x=>x.style.translate||''); window.__fakeMap._place(); await new Promise(r=>setTimeout(r,350));
+        const after=vis().map(x=>x.style.translate||'').join('');
+        window.__ykMap.setLayer('deal'); return {n:v.length,apart,moved,after};});
+      ok(p412.n>=2 && p412.apart && p412.moved.some(t=>/^0px \d+px$|^0 \d+px$/.test(t)) && p412.after==='', 'v412 지도 구 알약 — 겹치면 뒤쪽을 아래로 비킴(translate) · 제자리면 비킴 없음', JSON.stringify(p412));
       ok(!errors.length, 'v338 지도 탭 JavaScript 오류 없음', errors.join(' | '));
       fakeMap338=false; reach328On=false;
       await page.reload(); await page.evaluate(()=>document.fonts.ready); mode='success'; await seed();
@@ -2925,6 +2957,69 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await g410.close();
       const gOK=Object.entries(gres).every(([k,r])=>r.eb===(k==='privacy'?'none':'32px|url(')) /* 개인정보처리방침은 머리 작은 제목(eyebrow)이 없음 */ && gres.articles.li==='rgb(255, 255, 255)|true' && gres.articles.as==='radial-gradient' && gres.guide.fig.length===1 && /rgb\(143, 155, 176\)/.test(gres.guide.fig[0]);
       ok(gOK, 'v410 안내 페이지 390px — 머리 아이콘 32 · 글 목록 흰 카드 + 그림자 · 「처음 읽는 분께」 파란 그러데이션 · 계산 방법 예시 「쓰는 곳」 막대 회색(계산기와 같음)', JSON.stringify(gres));
+    }
+    // v412 — 실측: 「비교」 탭 390 밝게 · 다크 — 요약 카드 그러데이션 + 동전 · 표 그림자(테두리 0) · 단지 머리 위 띠 0 · 묶음 머리 아이콘 28 · 여유 알약 · 네이버 돋보기 20 · 현금 최소 칸 파란 테
+    {
+      const r412={};
+      for(const scheme of ['light','dark']){
+        const c412=await browser.newContext({viewport:{width:390,height:844},colorScheme:scheme});const q=await c412.newPage();const e412=[];q.on('pageerror',e=>e412.push(e.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:true,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.addInitScript(v=>{try{localStorage.setItem('yk-compare-v1',v);}catch(e){}},JSON.stringify([{k:'a412',name:'검증단지A',dong:'검증동',lawd:'11590',areaM2:84,amountMan:90000,y:2026,m:10,d:3,floor:5,buildYear:2012},{k:'b412',name:'검증단지B',dong:'검증동',lawd:'11590',areaM2:59,amountMan:70000,y:2026,m:10,d:9,floor:7,buildYear:2015}]));
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:20000,income:7000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForTimeout(400); await q.locator('[data-v208-tab="compare"]').click(); await q.waitForTimeout(600);
+        r412[scheme]=await q.evaluate(()=>{const $=s=>document.querySelector('#viewCompare '+s);const cs=(e,p)=>e?getComputedStyle(e,p||null):null;
+          const lead=$('#cmpBody>.cmp-lead'),la=cs(lead,'::after'),sc=$('#cmpBody>.v253-compare-scroll'),card=$('.cmp-card'),least=$('.cmp-card.is-least'),g=$('tr.cmp-group .cmp-label256'),gb=cs(g,'::before'),pill=$('.cmp-pill'),nv=$('a.cmp-naver'),nb=cs(nv,'::before');
+          return {lead:lead?cs(lead).backgroundImage.slice(0,15)+'|'+la.width+'|'+la.backgroundImage.slice(0,4):'-',sc:sc?(cs(sc).boxShadow!=='none')+'|'+cs(sc).borderTopWidth:'-',top:card?cs(card).borderTopWidth:'-',
+            least:least?cs(least).boxShadow.indexOf('inset')>=0:false,g:gb?gb.width+'|'+gb.backgroundImage.slice(0,4):'-',pill:pill?cs(pill).backgroundColor+'|'+cs(pill).fontWeight:'-',nv:nb?nb.width+'|'+nb.backgroundImage.slice(0,4):'-',
+            pillTxt:pill?cs(pill).color:'',pillCls:pill?pill.className:''};});
+        r412[scheme].err=e412.length; await c412.close();
+      }
+      const good=s=>s && s.lead==='radial-gradient|52px|url(' && s.sc==='true|0px' && s.top==='0px' && s.least && s.g==='28px|url(' && /\|700$/.test(s.pill) && s.nv==='20px|url(' && !s.err;
+      ok(good(r412.light) && good(r412.dark) && r412.light.pill.startsWith(/is-short/.test(r412.light.pillCls)?'rgb(255, 241, 234)':'rgb(237, 242, 255)'), 'v412 비교 탭 390px 밝게 · 다크 — 파란 요약 카드 + 동전 52 · 표 그림자(테두리 0) · 단지 머리 위 띠 0 · 현금 최소 칸 파란 테 · 묶음 머리 아이콘 28 · 여유 파랑 / 부족 주황 알약 · 네이버 돋보기 20', JSON.stringify(r412));
+    }
+    // v413 — 실측: ① 조회 실패 → 홈 대표 거래 자리표시 숨김 · 실거래 탭(지도 보기)에 「다시 불러오기」 → 누르면 다시 조회 / ② 성공 → 필터 칩 테 0 · 흰 바탕 · 비교함 담기 아이콘 · 네이버 돋보기 · 담아 둔 집 그림자 + 아이콘 36 · 부대비용 막대 회색 · 지도 상세 시트 단추 / ③ 다크 「금리가 달라지면」 글자 = 밝은 회색(파랑 아님)
+    {
+      const res413={};
+      for(const mode of ['fail','ok','dark']){
+        const c413=await browser.newContext({viewport:{width:390,height:844},colorScheme:mode==='dark'?'dark':'light'});const q=await c413.newPage();const e413=[];q.on('pageerror',e=>e413.push(e.message));let calls413=0;
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='oapi.map.naver.com')return route.fulfill({contentType:'text/javascript',body:FAKE_NAVER_338});if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){calls413++; if(mode==='fail') return route.fulfill({json:{ok:false,reason:'gateway-04',items:[]}}); return route.fulfill({json:{ok:true,items:[0,1,2,3,4].map(i=>({name:'검증단지'+i,dong:'검증동',jibun:String(i),areaM2:84,amountMan:[15000,18000,19000,21000,23000][i],buildYear:2015,floor:5,y:2026,m:11,d:1+i})),total:5}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        if(mode==='ok') await q.addInitScript(v=>{try{localStorage.setItem('yk-compare-v1',v);}catch(e){}},JSON.stringify([{k:'a413',name:'검증단지A',dong:'검증동',lawd:'11590',areaM2:84,amountMan:18000,y:2026,m:10,d:3,floor:5,buildYear:2012},{k:'b413',name:'검증단지B',dong:'검증동',lawd:'11590',areaM2:59,amountMan:30000,y:2026,m:10,d:9,floor:7,buildYear:2015}]));
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:20000,income:7000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(600);
+        if(mode==='fail'){
+          const hd=await q.evaluate(()=>{const h=document.getElementById('heroDeals');return {hidden:h.hidden,disp:getComputedStyle(h).display,status:DEAL.status};});
+          await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(800);
+          const mt=q.locator('#dealMapTab'); if(await mt.isVisible().catch(()=>false)){await mt.click();await q.waitForTimeout(400);}
+          const vis=await q.evaluate(()=>{const b=document.querySelector('#dealDistribution .retry413');return b?!!b.getClientRects().length&&getComputedStyle(b).backgroundColor:false;});
+          const before=calls413; if(vis) await q.locator('#dealDistribution .retry413').click(); await q.waitForTimeout(800);
+          res413.fail={hd,vis,more:calls413-before};
+        } else if(mode==='ok'){
+          res413.ok=await q.evaluate(async()=>{const cs=(e,p)=>e?getComputedStyle(e,p||null):null;const out={};
+            const sh=document.getElementById('savedHomes233');out.sh=sh?(cs(sh).boxShadow!=='none')+'|'+cs(sh).borderTopWidth+'|'+cs(sh.querySelector('header h2'),'::before').width:'-';
+            openSheet('why',true);await new Promise(r=>setTimeout(r,300));const bi=document.querySelector('#whySheet .v288-costbar .bar i');out.bar=bi?cs(bi).backgroundColor:'-';closeSheet('why');
+            window.yk208Navigate('map');await new Promise(r=>setTimeout(r,900));const lt=document.getElementById('dealListTab');if(lt&&lt.getClientRects().length){lt.click();await new Promise(r=>setTimeout(r,400));}
+            const fb=document.getElementById('dealFilterBtn');if(fb)fb.click();await new Promise(r=>setTimeout(r,300));
+            const ch=document.getElementById('dealNew');out.chip=ch?cs(ch).borderTopColor+'|'+cs(ch).backgroundColor:'-';
+            const d=document.querySelector('#dealList button.deal');if(d){d.click();await new Promise(r=>setTimeout(r,400));}
+            const cb=document.querySelector('#dealList .cmp-save .cmp-btn');out.cmp=cb?cs(cb,'::before').width+'|'+cs(cb,'::before').backgroundImage.slice(0,4)+'|'+cs(cb).borderTopWidth+'|'+cs(cb.querySelector('i')).display:'-';
+            const nv=document.querySelector('#dealList a.deal-naver');out.nv=nv?cs(nv,'::before').width+'|'+cs(nv,'::before').backgroundImage.slice(0,4):'-';
+            const md=document.getElementById('dealMapDetail');if(md){const g=document.createElement('button');g.className='yk-sheet-go';g.textContent='검증';md.appendChild(g);out.go=cs(g).backgroundColor+'|'+cs(g).borderTopWidth;g.remove();}else out.go='-';
+            return out;});
+        } else {
+          res413.dark=await q.evaluate(()=>{const k=document.querySelector('#rateToggle .k');return k?getComputedStyle(k).color:'-';});
+        }
+        res413[mode+'Err']=e413.length; await c413.close();
+      }
+      const f=res413.fail||{}, o=res413.ok||{}; const dk=(res413.dark||'').match(/\d+/g)||[];
+      ok(f.hd && f.hd.hidden && f.hd.disp==='none' && f.vis==='rgb(36, 88, 255)' && f.more>=1 && !res413.failErr, 'v413 조회 실패 — 홈 대표 거래 자리표시 숨김 · 실거래 탭 지도 보기에서도 「다시 불러오기」 · 누르면 다시 조회', JSON.stringify(f));
+      ok(o.sh==='true|0px|36px' && o.bar==='rgb(125, 138, 160)' && /rgba\(0, 0, 0, 0\)\|rgb\(255, 255, 255\)/.test(o.chip) && o.cmp==='22px|url(|0px|none' && o.nv==='20px|url(' && o.go==='rgb(241, 244, 248)|0px' && !res413.okErr
+         && dk.length>=3 && +dk[0]>200 && +dk[1]>200 && Math.abs(+dk[2]-+dk[0])<40, 'v413 390px — 담아 둔 집 그림자 + 아이콘 36 · 부대비용 막대 회색 · 필터 칩 테 없음 흰 바탕 · 비교함 담기 아이콘(☆ 숨김) · 네이버 돋보기 · 지도 상세 시트 단추 회색 면 · 다크 「금리가 달라지면」 밝은 회색', JSON.stringify(res413));
     }
     ok(!errors.length,'v321 브라우저 JavaScript 실행 오류 없음',errors.join('\n'));
   }finally{await browser.close();}
