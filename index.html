@@ -17545,7 +17545,9 @@ html:not(#yk416):not(#yk416b) body.yk208 #app#app #condPreview .cp-same416{displ
   var busy=false;
   function run(){ busy=false; home(); list(); statSync(); chart(); trims(); }
   function queue(){ if(busy) return; busy=true; requestAnimationFrame(run); }
-  ['heroDeals','heroFit408','dealList','mini363','cmpBody','condPreview','savedHomes233'].forEach(function(id){ var e=$(id); if(e) new MutationObserver(queue).observe(e,{childList:true,subtree:true,characterData:true}); });
+  /* v418 — 「사면」 줄(#heroFit408) 등은 결과를 그린 뒤에 만들어져 처음에 붙인 관찰자에 안 걸렸음(검사에서 가끔 「사면」 줄 덩어리 0개) → 문서 전체를 지켜봄.
+     run()은 이미 손본 것을 다시 안 바꿈(dataset · 정규식 확인) → 제 변경으로 되풀이되지 않음. */
+  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
   if(ctx) new MutationObserver(queue).observe(ctx,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   if(mini) new MutationObserver(queue).observe(mini,{attributes:true,attributeFilter:['hidden']});
   var res=$('result'); if(res) new MutationObserver(queue).observe(res,{attributes:true,attributeFilter:['hidden']});
