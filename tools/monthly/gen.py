@@ -28,6 +28,13 @@ for g in ok_gu:
         deals.append({**it, 'gu': g['name']})
 N = len(deals)
 
+# 같은 날 한꺼번에 계약된 단지: 한 단지(구·동·이름)의 그달 거래가 10건 이상이고 계약일이 모두 같은 날 — 순위표에서 따로 보임(건수는 합계에 그대로 셈)
+import collections
+_grp = collections.defaultdict(list)
+for d in deals: _grp[(d['gu'], d.get('dong') or '', d['name'])].append(d)
+BULK = {k: ds for k, ds in _grp.items() if len(ds) >= 10 and len({x.get('d') for x in ds}) == 1}
+is_bulk = lambda d: (d['gu'], d.get('dong') or '', d['name']) in BULK
+
 def band_of(a):
     for i, (_, lo, hi) in enumerate(BANDS):
         if lo < a <= hi or (i == 0 and a <= hi): return i
@@ -37,7 +44,7 @@ for d in deals: band_cnt[band_of(d['amountMan'])] += 1
 def top_complexes(i, k=10):
     groups = {}
     for d in deals:
-        if band_of(d['amountMan']) != i: continue
+        if band_of(d['amountMan']) != i or is_bulk(d): continue
         key = (d['gu'], d.get('dong') or '', d['name'])
         groups.setdefault(key, []).append(d)
     rows = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0][0], kv[0][2]))
@@ -72,10 +79,11 @@ iso = asof.replace('.', '-')
 ld = {"@context":"https://schema.org","@type":"Article","headline":h1,"description":desc,"inLanguage":"ko-KR","mainEntityOfPage":f"https://www.myhome-price.com/{slug}","image":"https://www.myhome-price.com/og-image.png","author":{"@type":"Organization","name":"영끌계산기","url":"https://www.myhome-price.com/about"},"publisher":{"@type":"Organization","name":"영끌계산기","url":"https://www.myhome-price.com/"},"dateModified":iso,"datePublished":iso}
 head = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(',',':')) + '</script>', head, count=1)
 
-def table(heads, rows, compact=False):
+def table(heads, rows, compact=False, stack=True):
     th = ''.join((f'<th>{x}</th>' if i == 0 else f'<th class="num">{x}</th>') for i, x in enumerate(heads))
     tr = '\n'.join('<tr>' + ''.join((f'<td>{c}</td>' if i == 0 else f'<td class="num" data-label="{heads[i]}">{c}</td>') for i, c in enumerate(r)) + '</tr>' for r in rows)
-    return f'<div class="scroll"><table class="stack{" compact" if compact else ""}"><thead><tr>{th}</tr></thead><tbody>\n{tr}\n</tbody></table></div>'
+    cls = ' '.join(x for x in ('stack' if stack else '', 'compact' if compact else '') if x)
+    return f'<div class="scroll"><table class="{cls}"><thead><tr>{th}</tr></thead><tbody>\n{tr}\n</tbody></table></div>'
 
 pct = lambda a, b: f'{a / b * 100:.1f}%' if b else '—'
 scope = f'서울 25개 구 중 {len(ok_gu)}개 구'
@@ -106,17 +114,30 @@ for i, (lab, _, _) in enumerate(BANDS):
     if not tops:
         body += f'<p>이 가격대에서 2건 이상 거래된 단지가 없습니다(이 가격대 거래 {band_cnt[i]:,}건).</p></section>\n'; continue
     body += table(['단지','건수','거래가','전용면적'], [[f'{esc(n)}<br><span class="meta">{esc(g)} {esc(dg)}</span>', f'{len(ds)}건', price_rng(ds), area_rng(ds)] for (g, dg, n), ds in tops], compact=True)
-    body += f'\n<p>이 가격대에서 {M}월에 2건 이상 거래된 단지를 건수 순으로 적었습니다(같은 건수는 함께 실음). 한 단지의 거래가 두 가격대에 걸치면 각 가격대에 따로 셉니다. 거래 건수는 단지의 세대수와도 관계가 있습니다.</p></section>\n'
+    body += f'\n<p>이 가격대에서 {M}월에 2건 이상 거래된 단지를 건수 순으로 적었습니다(같은 건수는 함께 실음 · 같은 날 한꺼번에 계약된 단지는 뺌). 한 단지의 거래가 두 가격대에 걸치면 각 가격대에 따로 셉니다. 거래 건수는 단지의 세대수와도 관계가 있습니다.</p></section>\n'
 
+if BULK:
+    bl = sorted(BULK.items(), key=lambda kv: -len(kv[1]))
+    yrs = lambda ds: '·'.join(sorted({str(x['buildYear']) for x in ds if x.get('buildYear')})) or '—'
+    body += f'''
+<section id="sameday"><h2>{len(BANDS)+2}. 같은 날 한꺼번에 계약된 단지</h2>
+<p>한 단지에서 10건 이상이 모두 같은 날 계약된 경우입니다. 위 가격대별 순위에서는 빼고 여기 따로 적었습니다. 가격대별 건수(1번)와 구별 건수에는 그대로 들어 있습니다.</p>
+{table(['단지','건수','계약일','거래가','전용면적','준공'], [[f'{esc(n)}<br><span class="meta">{esc(g)} {esc(dg)}</span>', f'{len(ds)}건', f'{M}월 {ds[0]["d"]}일', price_rng(ds), area_rng(ds), yrs(ds) + '년'] for (g, dg, n), ds in bl], compact=True)}
+</section>
+'''
+SEC_GU = len(BANDS) + 2 + (1 if BULK else 0)
 rows = []
 for g in D['gu']:
     if not g['ok']: rows.append([g['name'], '조회 실패', '—', '—']); continue
     ds = [d for d in deals if d['gu'] == g['name']]
     med = krw(statistics.median([d['amountMan'] for d in ds])) if ds else '—'
     low = sum(1 for d in ds if d['amountMan'] <= 150000)
+    nb = [d for d in ds if not is_bulk(d)]
+    if len(nb) != len(ds) and nb:
+        med = f'<span>{med}<br><span class="meta">같은 날 계약 {len(ds) - len(nb):,}건 빼면 {krw(statistics.median([d["amountMan"] for d in nb]))}</span></span>'
     rows.append([g['name'] + (' <span class="meta">일부</span>' if g.get('truncated') else ''), f'{len(ds):,}건', med, pct(low, len(ds)) if ds else '—'])
 body += f'''
-<section id="gu"><h2>{len(BANDS)+2}. 구별 거래 건수</h2>
+<section id="gu"><h2>{SEC_GU}. 구별 거래 건수</h2>
 {table(['구','건수','중위 거래가','15억원 이하 비율'], rows, compact=True)}
 <p>중위 거래가는 그 구의 {M}월 거래가를 낮은 순으로 늘어놓았을 때 가운데 값입니다. 단지 크기·면적이 섞인 값이라 구의 시세를 대표하지는 않습니다.</p></section>
 

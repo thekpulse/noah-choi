@@ -116,7 +116,7 @@ for (const [pg, need, id] of [['loan-limit.html', '약 2억 6,300만원', 'v301'
 {
   const ff = (h) => [...h.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m => m[0]).join('');
   const base = ff((html.match(/<style id="pretendard">([\s\S]*?)<\/style>/) || [])[1] || '');
-  for (const pg of ['about.html','guide.html','loan-limit.html','buying-costs.html','existing-debt.html','privacy.html','articles.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html']) {
+  for (const pg of ['about.html','guide.html','loan-limit.html','buying-costs.html','existing-debt.html','privacy.html','articles.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html','seoul-apt-deals-202610.html']) {
     const st = (read(pg).match(/<style id="v304-font">([\s\S]*?)<\/style>/) || [])[1] || '';
     ok(base.length > 0 && ff(st) === base && /html body\{font-family:'Pretendard Variable',/.test(st), pg + ' 글꼴(계산기와 같은 Pretendard)');
   }
@@ -181,7 +181,7 @@ for (const [pg, need, id] of [['loan-limit.html', '약 2억 6,300만원', 'v301'
 // 20) 글 구조화 데이터(v314) — 해설 글 12편(v317 couple-income · v318 room-deduction)에 Article JSON-LD 하나씩 · JSON으로 읽힘 · headline = <h1> 글자
 {
   const strip = h => h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').trim();
-  for (const pg of ['guide.html','loan-limit.html','buying-costs.html','existing-debt.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html']) {
+  for (const pg of ['guide.html','loan-limit.html','buying-costs.html','existing-debt.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html','seoul-apt-deals-202610.html']) {
     const s = read(pg), m = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     let okj = false, why = '';
     try { const j = JSON.parse(m[0][1]); const h1 = strip((s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||'');
@@ -708,7 +708,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 // 63) v374 — 빼기 기호 「−」(U+2212) 조각 「YK Minus」: 계산기 + 안내 페이지 15개에 같은 @font-face · Pretendard 앞 · 글꼴 파일 · OFL 문서
 {
   const FACE374 = "@font-face{font-family:'YK Minus';font-style:normal;font-display:swap;font-weight:45 920;src:url(fonts/pretendard/YKMinus.woff2) format('woff2-variations'),url(fonts/pretendard/YKMinus.woff2) format('woff2');unicode-range:U+2212}";
-  const pages374 = 'about articles budget-examples buying-costs couple-income dsr-income-table existing-debt guide loan-limit price-band-cap privacy rate-type regulated-area room-deduction switch-home newlywed-first-home first-job-budget cash-rich-low-income rate-change-budget switch-home-timing couple-credit-case'.split(' ');
+  const pages374 = 'about articles budget-examples buying-costs couple-income dsr-income-table existing-debt guide loan-limit price-band-cap privacy rate-type regulated-area room-deduction switch-home newlywed-first-home first-job-budget cash-rich-low-income rate-change-budget switch-home-timing couple-credit-case seoul-apt-deals-202610'.split(' ');
   const blk = t => (t.match(/<style id="v374-minus">[\s\S]*?<\/style>/) || [])[0] || '';
   const bad374 = pages374.filter(pg => { const b = blk(fs.readFileSync(path.join(ROOT, pg + '.html'), 'utf8')); return !b.includes(FACE374) || !/html body\{font-family:'YK Minus','Pretendard Variable',/.test(b); });
   const ib = blk(html);
@@ -896,7 +896,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 }
 // 80) v391 — 안내 페이지 15개: 같은 v391-article 블록이 </head> 바로 앞에 하나씩 · 흰 종이 · 소제목 카드 없음 · 본문 --t5 · 제목 스케일 · 강조 상자는 면 · 낱말 줄바꿈
 {
-  const PG = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
+  const PG = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','seoul-apt-deals-202610','switch-home'];
   const blocks = PG.map(p => (read(p + '.html').match(/<style id="v391-article">[\s\S]*?<\/style>\n<\/head>/) || [''])[0]);
   const b0 = blocks[0]; const body = b0.replace(/\/\*[\s\S]*?\*\//g, '');
   const cols = [...new Set((body.match(/#[0-9A-Fa-f]{6}\b/g) || []).map(c => c.toUpperCase()))];
@@ -1002,7 +1002,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 {
   let bad=[], miss=[];
   try{ const gen = await import((await import('node:url')).pathToFileURL(path.join(ROOT,'tools','dark.mjs')).href);
-    const guides=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'].map(g=>g+'.html');
+    const guides=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','seoul-apt-deals-202610','switch-home'].map(g=>g+'.html');
     miss=guides.filter(g=>!gen.PAGES.includes(g));
     for(const name of gen.PAGES){ const h=fs.readFileSync(path.join(ROOT,name),'utf8'); const st=[...h.matchAll(/<style([^>]*)>/g)].map(m=>m[1]);
       if(gen.applyDark(h)!==h || !/id="v401-dark"/.test(st[st.length-1]||'') || !h.includes('<meta name="theme-color" content="#14181E" media="(prefers-color-scheme: dark)">')) bad.push(name); }
@@ -1051,7 +1051,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 // 98) v410 — 「이미지 저장」 결과 카드 D2(그러데이션 머리 · 입체 집 · 거래 줄 아이콘 칸 · 알약) · 안내 페이지 15개 D2(머리 아이콘 · 흰 카드 그림자 · 파란 그러데이션 상자 · 단추 그림자)
 {
   const c410 = ((html.match(/<style id="v410-report-d2">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
-  const PG410 = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
+  const PG410 = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','seoul-apt-deals-202610','switch-home'];
   const miss = PG410.filter(pg => { const h = read(pg + '.html'); const i = h.indexOf('<style id="v410-guide-d2">'), j = h.indexOf('<style id="v391-article">');
     return !(i > 0 && j > i && /:root\{--g410:var\(--ic-[a-z]+\)\}/.test(h) && /\.list li\{background:#FFFFFF!important;box-shadow:/.test(h) && /aside\.start\{background-color:#2458FF!important;background-image:radial-gradient\(/.test(h) && (h.match(/v410-guide-d2/g)||[]).length===1); });
   ok(/--ic-rtile:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2236%22%20height=%2236%22/.test(c410) && /--ic-rhouse:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2264%22%20height=%2264%22/.test(c410)
@@ -1213,6 +1213,40 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   const cc = read('couple-credit-case.html');
   ok(!bad.length && !missing.length && V423.expect.length >= 40 && cc.includes('월 104만원, 연 1,248만원') && /DEBT_BULLET/.test(html),
      'v423 사례 글 2편 — 제목 = 글 목록 · sitemap · 정책 기준일 · 출처 · 해설 글과 서로 링크 · 글 속 숫자 ' + V423.expect.length + '개', JSON.stringify({bad, missing: missing.slice(0,5)}));
+}
+// 110) v424 — 월간 실거래 글(2026년 10월 서울): 글의 건수 = tools/monthly/data 원자료를 여기서 다시 센 값 · 실패 구는 실패 · 같은 날 한꺼번에 계약된 단지는 순위에서 뺌 · 평가 표현 없음
+{
+  const slug = 'seoul-apt-deals-202610', bad = [];
+  const D = JSON.parse(read('tools/monthly/data/seoul-202610.json')), t = read(slug + '.html');
+  const won = n => { const e = Math.floor(n / 10000), r = n % 10000; return e && r ? `${e}억 ${r.toLocaleString('en-US')}만원` : e ? `${e}억원` : `${r.toLocaleString('en-US')}만원`; };
+  const deals = [];
+  for (const g of D.gu) if (g.ok) for (const it of g.items) if (it.y === 2026 && it.m === 10 && it.name && it.amountMan > 0) deals.push({ ...it, gu: g.name });
+  const band = a => a <= 150000 ? 0 : a <= 250000 ? 1 : 2;
+  const cnt = [0, 0, 0]; deals.forEach(d => cnt[band(d.amountMan)]++);
+  if (!t.includes(`모두 ${deals.length.toLocaleString('en-US')}건`)) bad.push('합계');
+  ['15억원 이하', '15억원 초과 ~ 25억원 이하', '25억원 초과'].forEach((lab, i) => { if (!t.includes(`<tr><td>${lab}</td><td class="num" data-label="건수">${cnt[i].toLocaleString('en-US')}건</td>`)) bad.push(lab); });
+  const grp = {}; deals.forEach(d => { const k = d.gu + '|' + d.dong + '|' + d.name; (grp[k] = grp[k] || []).push(d); });
+  const bulk = Object.entries(grp).filter(([, ds]) => ds.length >= 10 && new Set(ds.map(x => x.d)).size === 1);
+  for (const [k, ds] of bulk) { const nm = k.split('|')[2]; const i = t.indexOf('<section id="sameday">'); const sec = i < 0 ? '' : t.slice(i, t.indexOf('</section>', i));
+    if (!sec.includes(nm) || !sec.includes(`${ds.length}건`) || !sec.includes(`10월 ${ds[0].d}일`)) bad.push('같은 날 ' + nm);
+    const b1 = t.slice(t.indexOf('<section id="band1">'), t.indexOf('<section id="sameday">')); if (b1.includes('>' + nm + '<')) bad.push('순위에 섞임 ' + nm); }
+  for (const g of D.gu) { const n = deals.filter(d => d.gu === g.name).length;
+    if (g.ok ? !t.includes(`<tr><td>${g.name}${g.truncated ? ' <span class="meta">일부</span>' : ''}</td><td class="num" data-label="건수">${n.toLocaleString('en-US')}건</td>`) : !t.includes(`<tr><td>${g.name}</td><td class="num" data-label="건수">조회 실패</td>`)) bad.push('구 ' + g.name); }
+  // 1위 단지(가격대마다, 같은 날 묶음 제외)
+  [0, 1, 2].forEach(i => { const rows = Object.entries(grp).map(([k, ds]) => [k, ds.filter(d => band(d.amountMan) === i)]).filter(([k, ds]) => ds.length >= 2 && !bulk.some(b => b[0] === k)).sort((a, b) => b[1].length - a[1].length);
+    if (rows[0]) { const sec = t.slice(t.indexOf(`<section id="band${i + 1}">`), t.indexOf('</section>', t.indexOf(`<section id="band${i + 1}">`)));
+      const first = (sec.match(/<tbody>\n<tr><td>([^<]+)<br>/) || [])[1]; if (first !== rows[0][0].split('|')[2] && rows.filter(r => r[1].length === rows[0][1].length).every(r => r[0].split('|')[2] !== first)) bad.push('1위 ' + i + ' ' + first);
+      if (!sec.includes(`${rows[0][1].length}건`)) bad.push('1위 건수 ' + i); } });
+  const art = read('articles.html'), sm = read('sitemap.xml');
+  const h1 = '2026년 10월 서울 아파트 실거래 — 가격대별 거래 많은 단지';
+  if (!art.includes(`<a href="/${slug}"><strong>${h1}</strong></a>`)) bad.push('글 목록');
+  if (!sm.includes(`<loc>https://www.myhome-price.com/${slug}</loc>`)) bad.push('sitemap');
+  if (/추천|핫|인기|유망|저평가/.test(t.slice(t.indexOf('<main>'), t.indexOf('</main>')))) bad.push('평가 표현');
+  if (!/<p class="meta">조회 2026\.12\.01 · 국토교통부 실거래가 자료<\/p>/.test(t)) bad.push('조회일');
+  ok(!bad.length && deals.length > 1000 && D.gu.length === 25, `v424 월간 실거래 글 — 건수 ${deals.length.toLocaleString('en-US')}건 · 가격대 ${cnt.join('/')} · 25개 구 · 같은 날 묶음 ${bulk.length}곳 따로 = 원자료를 다시 센 값 · 평가 표현 없음`, bad.join(', '));
+  const gen = read('tools/monthly/gen.py'), col = read('tools/monthly/collect.mjs');
+  ok(/lawd=\$\{lawd\}&ymd=\$\{ymd\}/.test(col) && !/amount|income|cash/.test(col.replace(/amountMan/g, '')) && /truncated/.test(col) && /조회 실패/.test(gen) && /BULK/.test(gen),
+     'v424 월간 실거래 도구 — 조회에 구 코드 · 연월만 · 1,000건 넘으면 일부 표시 · 실패는 「조회 실패」 · 같은 날 묶음 따로');
 }
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
@@ -2573,7 +2607,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
     }
     // v391 — 안내 페이지 15개 실측(390 · 1264): 흰 바탕 · 소제목(section) 테두리/면 없음 · 본문 16px · h1 28/30/36 · h2 스케일 · 낱말 줄바꿈 · 가로 넘침 없음
     {
-      const PG=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
+      const PG=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','seoul-apt-deals-202610','switch-home'];
       for(const width of [390,1264]){
         const c391=await browser.newContext({viewport:{width,height:900},isMobile:width<960,hasTouch:width<960});const q=await c391.newPage();const e391=[];q.on('pageerror',e=>e391.push(e.message));
         await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
@@ -2893,7 +2927,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
     }
     // v403 — 안내 페이지 15개 실측(밝게 · 다크 × 390 · 1264): 글자 대비 미달 0 · 다크면 바탕이 어두움(밝기 0.05 미만) · 밝게면 바탕 밝음 · JS 오류 없음
     {
-      const G403=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
+      const G403=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','seoul-apt-deals-202610','switch-home'];
       for(const scheme of ['light','dark']) for(const width of [390,1264]){
         const c403=await browser.newContext({viewport:{width,height:900},isMobile:width<960,hasTouch:width<960,colorScheme:scheme});const q=await c403.newPage();const e403=[];q.on('pageerror',e=>e403.push(e.message));
         await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
