@@ -1,0 +1,130 @@
+[
+{
+"name": "s5a",
+"S": {
+"cash": 40000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "multi",
+"ownCount": 1,
+"disposePlan": true
+}
+},
+{
+"name": "s5b",
+"S": {
+"cash": 40000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "multi",
+"ownCount": 1,
+"disposePlan": false
+}
+},
+{
+"name": "s5n7",
+"S": {
+"cash": 70000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "s5n9",
+"S": {
+"cash": 90000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "s5n11",
+"S": {
+"cash": 110000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "s5ga",
+"S": {
+"cash": 40000,
+"income": 9000,
+"sgg": "41281",
+"houseStatus": "multi",
+"ownCount": 1,
+"disposePlan": true
+}
+},
+{
+"name": "s5gb",
+"S": {
+"cash": 40000,
+"income": 9000,
+"sgg": "41281",
+"houseStatus": "multi",
+"ownCount": 1,
+"disposePlan": false
+}
+},
+{
+"name": "c6a",
+"S": {
+"cash": 30000,
+"income": 6000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "c6b",
+"S": {
+"cash": 30000,
+"income": 10000,
+"sgg": "11200",
+"houseStatus": "first",
+"debtMonthly": 104
+}
+},
+{
+"name": "c6c",
+"S": {
+"cash": 25000,
+"income": 10000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "c6d",
+"S": {
+"cash": 30000,
+"income": 10000,
+"sgg": "11200",
+"houseStatus": "first",
+"debtMonthly": 20
+}
+},
+{
+"name": "c6e",
+"S": {
+"cash": 30000,
+"income": 10000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "c6f",
+"S": {
+"cash": 30000,
+"income": 4000,
+"sgg": "11200",
+"houseStatus": "first",
+"debtMonthly": 104
+}
+}
+]

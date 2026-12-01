@@ -116,7 +116,7 @@ for (const [pg, need, id] of [['loan-limit.html', '약 2억 6,300만원', 'v301'
 {
   const ff = (h) => [...h.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m => m[0]).join('');
   const base = ff((html.match(/<style id="pretendard">([\s\S]*?)<\/style>/) || [])[1] || '');
-  for (const pg of ['about.html','guide.html','loan-limit.html','buying-costs.html','existing-debt.html','privacy.html','articles.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html']) {
+  for (const pg of ['about.html','guide.html','loan-limit.html','buying-costs.html','existing-debt.html','privacy.html','articles.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html']) {
     const st = (read(pg).match(/<style id="v304-font">([\s\S]*?)<\/style>/) || [])[1] || '';
     ok(base.length > 0 && ff(st) === base && /html body\{font-family:'Pretendard Variable',/.test(st), pg + ' 글꼴(계산기와 같은 Pretendard)');
   }
@@ -181,7 +181,7 @@ for (const [pg, need, id] of [['loan-limit.html', '약 2억 6,300만원', 'v301'
 // 20) 글 구조화 데이터(v314) — 해설 글 12편(v317 couple-income · v318 room-deduction)에 Article JSON-LD 하나씩 · JSON으로 읽힘 · headline = <h1> 글자
 {
   const strip = h => h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').trim();
-  for (const pg of ['guide.html','loan-limit.html','buying-costs.html','existing-debt.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html']) {
+  for (const pg of ['guide.html','loan-limit.html','buying-costs.html','existing-debt.html','budget-examples.html','dsr-income-table.html','price-band-cap.html','switch-home.html','rate-type.html','regulated-area.html','couple-income.html','room-deduction.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html']) {
     const s = read(pg), m = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     let okj = false, why = '';
     try { const j = JSON.parse(m[0][1]); const h1 = strip((s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||'');
@@ -560,7 +560,8 @@ ok(!/<script[^>]+html2canvas[^>]*><\/script>/.test(html) && /return load\('\/ven
 
 // 43) v352 — 첫 화면 한 장: 큰 제목 하나 · 문장 하나 · 시작 버튼 하나(두 번째 제목·설명, 기능 소개 2칸 없음).
 {
-  const w = html.slice(html.indexOf('<section id="welcome232"'), html.indexOf('</section>', html.indexOf('<section id="welcome232"')));
+  // v422 — 접힌 「계산 방법 · 자주 묻는 질문」(details.faq422) 안은 첫 화면에 보이지 않으므로 빼고 센다. 접힘(open 없음)은 v422 잠금이 지킨다.
+  const w = html.slice(html.indexOf('<section id="welcome232"'), html.indexOf('</section>', html.indexOf('<section id="welcome232"'))).replace(/<details class="faq422" id="faq422">[\s\S]*?<\/details>/, '');
   ok(w.length > 0 && !/welcome232-(next|features)/.test(w) && !/<h2\b/.test(w) && (w.match(/<h1\b/g)||[]).length===1 && w.includes('id="welcomeStart232"') && w.includes('실거래') && w.includes('href="/articles"'),
      'v352 첫 화면 — 제목 1 · 버튼 1 · 기능 소개 칸 없음 · 글 링크 유지');
 }
@@ -707,7 +708,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 // 63) v374 — 빼기 기호 「−」(U+2212) 조각 「YK Minus」: 계산기 + 안내 페이지 15개에 같은 @font-face · Pretendard 앞 · 글꼴 파일 · OFL 문서
 {
   const FACE374 = "@font-face{font-family:'YK Minus';font-style:normal;font-display:swap;font-weight:45 920;src:url(fonts/pretendard/YKMinus.woff2) format('woff2-variations'),url(fonts/pretendard/YKMinus.woff2) format('woff2');unicode-range:U+2212}";
-  const pages374 = 'about articles budget-examples buying-costs couple-income dsr-income-table existing-debt guide loan-limit price-band-cap privacy rate-type regulated-area room-deduction switch-home'.split(' ');
+  const pages374 = 'about articles budget-examples buying-costs couple-income dsr-income-table existing-debt guide loan-limit price-band-cap privacy rate-type regulated-area room-deduction switch-home newlywed-first-home first-job-budget cash-rich-low-income rate-change-budget switch-home-timing couple-credit-case'.split(' ');
   const blk = t => (t.match(/<style id="v374-minus">[\s\S]*?<\/style>/) || [])[0] || '';
   const bad374 = pages374.filter(pg => { const b = blk(fs.readFileSync(path.join(ROOT, pg + '.html'), 'utf8')); return !b.includes(FACE374) || !/html body\{font-family:'YK Minus','Pretendard Variable',/.test(b); });
   const ib = blk(html);
@@ -895,7 +896,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 }
 // 80) v391 — 안내 페이지 15개: 같은 v391-article 블록이 </head> 바로 앞에 하나씩 · 흰 종이 · 소제목 카드 없음 · 본문 --t5 · 제목 스케일 · 강조 상자는 면 · 낱말 줄바꿈
 {
-  const PG = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','switch-home'];
+  const PG = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
   const blocks = PG.map(p => (read(p + '.html').match(/<style id="v391-article">[\s\S]*?<\/style>\n<\/head>/) || [''])[0]);
   const b0 = blocks[0]; const body = b0.replace(/\/\*[\s\S]*?\*\//g, '');
   const cols = [...new Set((body.match(/#[0-9A-Fa-f]{6}\b/g) || []).map(c => c.toUpperCase()))];
@@ -1001,7 +1002,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 {
   let bad=[], miss=[];
   try{ const gen = await import((await import('node:url')).pathToFileURL(path.join(ROOT,'tools','dark.mjs')).href);
-    const guides=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','switch-home'].map(g=>g+'.html');
+    const guides=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'].map(g=>g+'.html');
     miss=guides.filter(g=>!gen.PAGES.includes(g));
     for(const name of gen.PAGES){ const h=fs.readFileSync(path.join(ROOT,name),'utf8'); const st=[...h.matchAll(/<style([^>]*)>/g)].map(m=>m[1]);
       if(gen.applyDark(h)!==h || !/id="v401-dark"/.test(st[st.length-1]||'') || !h.includes('<meta name="theme-color" content="#14181E" media="(prefers-color-scheme: dark)">')) bad.push(name); }
@@ -1050,7 +1051,7 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
 // 98) v410 — 「이미지 저장」 결과 카드 D2(그러데이션 머리 · 입체 집 · 거래 줄 아이콘 칸 · 알약) · 안내 페이지 15개 D2(머리 아이콘 · 흰 카드 그림자 · 파란 그러데이션 상자 · 단추 그림자)
 {
   const c410 = ((html.match(/<style id="v410-report-d2">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
-  const PG410 = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','switch-home'];
+  const PG410 = ['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
   const miss = PG410.filter(pg => { const h = read(pg + '.html'); const i = h.indexOf('<style id="v410-guide-d2">'), j = h.indexOf('<style id="v391-article">');
     return !(i > 0 && j > i && /:root\{--g410:var\(--ic-[a-z]+\)\}/.test(h) && /\.list li\{background:#FFFFFF!important;box-shadow:/.test(h) && /aside\.start\{background-color:#2458FF!important;background-image:radial-gradient\(/.test(h) && (h.match(/v410-guide-d2/g)||[]).length===1); });
   ok(/--ic-rtile:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2236%22%20height=%2236%22/.test(c410) && /--ic-rhouse:url\("data:image\/svg\+xml,%3Csvg%20xmlns=%22http:\/\/www\.w3\.org\/2000\/svg%22%20width=%2264%22%20height=%2264%22/.test(c410)
@@ -1146,6 +1147,72 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
      && /html\.yk-boot:not\(\.yk-boot-done\) body>\*:not\(#app\),html\.yk-boot:not\(\.yk-boot-done\) #app>\*:not\(\.appbar\)\{visibility:hidden!important\}/.test(c419)
      && !/display:none/.test(c419) && html.indexOf('<script id="v419-boot">')<html.indexOf('<body'),
      'v419 규칙 — 머리에서 yk-boot(JS 켜짐일 때만) · 머리줄 밖 visibility 감춤(display 아님 — 자리 · 크기 계산 그대로) · DOMContentLoaded 뒤 · 8초 안전장치 · 조회 · 기록 없음');
+}
+// 107) v421 — 사용 흐름 측정 사건(GA4): flow_start · flow_stage · flow_field · tab_view — 범주형 이름만(금액 · 소득 · 지역 코드 · 단지 이름 없음)
+{
+  const s421 = ((html.match(/<script id="v421-funnel">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const calls = s421.match(/track\([^;]*\)/g) || [];
+  ok(/once\('start','flow_start'\)/.test(s421) && /'flow_stage',\{stage:\+v\}/.test(s421) && /field:'region'/.test(s421) && /field:'debt'/.test(s421) && /track\('tab_view',\{tab:v\}\)/.test(s421)
+     && !/S\.(cash|income|debtMonthly|sgg|sido|pick)\s*[,}]/.test(calls.join(' ')) && !/\.name\b|lawd|amount/.test(calls.join(' ')) && !/fetch\(|localStorage/.test(s421)
+     && html.indexOf('<script id="v421-funnel">')<html.indexOf('<style id="v401-dark">'),
+     'v421 규칙 — 흐름 사건 4종 · 칸 이름만 보냄(값 · 지역 · 단지 이름 없음) · 조회 · 저장 없음', calls.join(' | ').slice(0,300));
+}
+// 108) v422 — 애드센스 「가치가 별로 없는 콘텐츠」 대응: 사례 계산 글 4편(숫자 = 계산 엔진 결과) · 글 목록 · sitemap · 첫 화면 접힌 「계산 방법 · 자주 묻는 질문」
+//      V422.expect = [글, 사례, 항목, 형식, 글에 적힌 문구]. 정책 수치(POLICY)가 바뀌면 브라우저 잠금이 엔진으로 다시 계산해 어긋난 문구를 알려 준다 → 글을 다시 생성(tools/v422/gen.py — 사용법은 그 파일 머리)해야 한다.
+const V422 = {"cases":{"n1":{"S":{"cash":30000,"income":12000,"sgg":"11200","houseStatus":"first"},"D":null},"n0":{"S":{"cash":30000,"income":12000,"sgg":"11200","houseStatus":"none"},"D":null},"n1c2":{"S":{"cash":20000,"income":12000,"sgg":"11200","houseStatus":"first"},"D":null},"n1c4":{"S":{"cash":40000,"income":12000,"sgg":"11200","houseStatus":"first"},"D":null},"n1c5":{"S":{"cash":50000,"income":12000,"sgg":"11200","houseStatus":"first"},"D":null},"n1i7":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":null},"n1i9":{"S":{"cash":30000,"income":9000,"sgg":"11200","houseStatus":"first"},"D":null},"n1i15":{"S":{"cash":30000,"income":15000,"sgg":"11200","houseStatus":"first"},"D":null},"fse1":{"S":{"cash":10000,"income":5000,"sgg":"11200","houseStatus":"first"},"D":null},"fse0":{"S":{"cash":10000,"income":5000,"sgg":"11200","houseStatus":"none"},"D":null},"fgy1":{"S":{"cash":10000,"income":5000,"sgg":"41281","houseStatus":"first"},"D":null},"fgy0":{"S":{"cash":10000,"income":5000,"sgg":"41281","houseStatus":"none"},"D":null},"fdj0":{"S":{"cash":10000,"income":5000,"sgg":"30170","houseStatus":"none"},"D":null},"fse1m":{"S":{"cash":10000,"income":5000,"sgg":"11200","houseStatus":"first","mciCovered":true},"D":null},"fgy1m":{"S":{"cash":10000,"income":5000,"sgg":"41281","houseStatus":"first","mciCovered":true},"D":null},"fdj0m":{"S":{"cash":10000,"income":5000,"sgg":"30170","houseStatus":"none","mciCovered":true},"D":null},"r63":{"S":{"cash":60000,"income":3000,"sgg":"11200","houseStatus":"none"},"D":null},"r43":{"S":{"cash":40000,"income":3000,"sgg":"11200","houseStatus":"none"},"D":null},"r83":{"S":{"cash":80000,"income":3000,"sgg":"11200","houseStatus":"none"},"D":null},"r6i5":{"S":{"cash":60000,"income":5000,"sgg":"11200","houseStatus":"none"},"D":null},"r6i7":{"S":{"cash":60000,"income":7000,"sgg":"11200","houseStatus":"none"},"D":null},"r6i9":{"S":{"cash":60000,"income":9000,"sgg":"11200","houseStatus":"none"},"D":null},"r6i12":{"S":{"cash":60000,"income":12000,"sgg":"11200","houseStatus":"none"},"D":null},"r6x":{"S":{"cash":60000,"income":null,"sgg":"11200","houseStatus":"none"},"D":null},"t34":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":{"rate":3.4,"years":30,"rateType":"variable","fixedYears":0}},"t44":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":{"rate":4.4,"years":30,"rateType":"variable","fixedYears":0}},"t54":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":{"rate":5.4,"years":30,"rateType":"variable","fixedYears":0}},"t64":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":{"rate":6.4,"years":30,"rateType":"variable","fixedYears":0}},"tl44":{"S":{"cash":30000,"income":12000,"sgg":"11200","houseStatus":"none"},"D":{"rate":4.4,"years":30,"rateType":"variable","fixedYears":0}},"tl64":{"S":{"cash":30000,"income":12000,"sgg":"11200","houseStatus":"none"},"D":{"rate":6.4,"years":30,"rateType":"variable","fixedYears":0}},"tmix5":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":{"rate":5.4,"years":30,"rateType":"mixed","fixedYears":5}},"tper5":{"S":{"cash":30000,"income":7000,"sgg":"11200","houseStatus":"first"},"D":{"rate":5.4,"years":30,"rateType":"periodic","fixedYears":5}}},"expect":[["newlywed-first-home","n1","price","R","7억 4,882만원"],["newlywed-first-home","n1","loan","R","4억 6,917만원"],["newlywed-first-home","n1","ltv","R","5억 2,417만원"],["newlywed-first-home","n1","dsr","R","5억 2,505만원"],["newlywed-first-home","n1","cut","R","5,500만원"],["newlywed-first-home","n1","tax","R","1,641만원"],["newlywed-first-home","n1","broker","R","329만원"],["newlywed-first-home","n1","monthly","M","264만원"],["newlywed-first-home","n1","price","T","7억 4,800만원"],["newlywed-first-home","n1","loan","T","4억 6,900만원"],["newlywed-first-home","n0","price","T","3억 9,700만원"],["newlywed-first-home","n0","loan","T","1억 300만원"],["newlywed-first-home","n1c2","price","T","4억 5,700만원"],["newlywed-first-home","n1c2","loan","T","2억 6,500만원"],["newlywed-first-home","n1c2","monthly","M","150만원"],["newlywed-first-home","n1c4","price","T","8억 4,100만원"],["newlywed-first-home","n1c4","loan","T","4억 7,000만원"],["newlywed-first-home","n1c4","monthly","M","264만원"],["newlywed-first-home","n1c5","price","T","9억 3,300만원"],["newlywed-first-home","n1c5","loan","T","4억 7,000만원"],["newlywed-first-home","n1c5","monthly","M","264만원"],["newlywed-first-home","n1c4","tax","T","2,410만원"],["newlywed-first-home","n1c5","tax","T","3,080만원"],["newlywed-first-home","n1i7","price","T","5억 4,200만원"],["newlywed-first-home","n1i7","loan","T","2억 5,100만원"],["newlywed-first-home","n1i7","monthly","M","142만원"],["newlywed-first-home","n1i9","price","T","6억 2,700만원"],["newlywed-first-home","n1i9","loan","T","3억 3,800만원"],["newlywed-first-home","n1i9","monthly","M","191만원"],["newlywed-first-home","n1i15","price","T","7억 4,800만원"],["newlywed-first-home","n1i15","loan","T","4억 6,900만원"],["newlywed-first-home","n1i15","monthly","M","264만원"],["first-job-budget","fse1","price","T","1억 4,000만원"],["first-job-budget","fse1","loan","T","4,300만원"],["first-job-budget","fse0","price","T","9,770만원"],["first-job-budget","fse0","loan","T","0원"],["first-job-budget","fgy1","price","T","1억 6,200만원"],["first-job-budget","fgy1","loan","T","6,550만원"],["first-job-budget","fgy0","price","T","1억 6,200만원"],["first-job-budget","fgy0","loan","T","6,550만원"],["first-job-budget","fdj0","price","T","2억 2,600만원"],["first-job-budget","fdj0","loan","T","1억 3,000만원"],["first-job-budget","fse1","ltv","T","9,800만원"],["first-job-budget","fse0","ltv","T","3,900만원"],["first-job-budget","fdj0","dsr","T","2억 7,300만원"],["first-job-budget","fse1m","price","T","3억 1,300만원"],["first-job-budget","fse1m","loan","T","2억 1,800만원"],["first-job-budget","fgy1m","price","T","3억 1,300만원"],["first-job-budget","fgy1m","loan","T","2억 1,800만원"],["first-job-budget","fdj0m","price","T","3억 1,400만원"],["first-job-budget","fdj0m","loan","T","2억 2,000만원"],["first-job-budget","fse1","monthly","M","25만원"],["first-job-budget","fgy1","monthly","M","37만원"],["first-job-budget","fdj0","monthly","M","74만원"],["first-job-budget","fse1m","monthly","M","123만원"],["cash-rich-low-income","r63","loan","R","7,626만원"],["cash-rich-low-income","r63","price","R","6억 6,238만원"],["cash-rich-low-income","r63","ltv","R","2억 6,495만원"],["cash-rich-low-income","r63","dsr","R","1억 3,126만원"],["cash-rich-low-income","r43","price","T","4억 6,800만원"],["cash-rich-low-income","r43","loan","T","7,620만원"],["cash-rich-low-income","r43","tax","T","510만원"],["cash-rich-low-income","r63","price","T","6억 6,200만원"],["cash-rich-low-income","r63","loan","T","7,620만원"],["cash-rich-low-income","r63","tax","T","1,030만원"],["cash-rich-low-income","r83","price","T","8억 4,700만원"],["cash-rich-low-income","r83","loan","T","7,620만원"],["cash-rich-low-income","r83","tax","T","2,460만원"],["cash-rich-low-income","r83","ltv","T","3억 3,800만원"],["cash-rich-low-income","r63","monthly","M","43만원"],["cash-rich-low-income","r6i5","price","T","7억 4,300만원"],["cash-rich-low-income","r6i5","loan","T","1억 6,300만원"],["cash-rich-low-income","r6i5","monthly","M","92만원"],["cash-rich-low-income","r6i7","price","T","8억 2,400만원"],["cash-rich-low-income","r6i7","loan","T","2억 5,100만원"],["cash-rich-low-income","r6i7","monthly","M","142만원"],["cash-rich-low-income","r6i9","price","T","8억 5,800만원"],["cash-rich-low-income","r6i9","loan","T","2억 8,800만원"],["cash-rich-low-income","r6i9","monthly","M","162만원"],["cash-rich-low-income","r6i12","price","T","8억 5,800만원"],["cash-rich-low-income","r6i12","loan","T","2억 8,800만원"],["cash-rich-low-income","r6i12","monthly","M","162만원"],["cash-rich-low-income","r6x","price","T","8억 5,800만원"],["cash-rich-low-income","r6x","loan","T","2억 8,800만원"],["rate-change-budget","t34","price","T","6억 700만원"],["rate-change-budget","t34","loan","T","3억 1,800만원"],["rate-change-budget","t34","monthly","M","142만원"],["rate-change-budget","t44","price","T","5억 7,200만원"],["rate-change-budget","t44","loan","T","2억 8,200만원"],["rate-change-budget","t44","monthly","M","142만원"],["rate-change-budget","t54","price","T","5억 4,200만원"],["rate-change-budget","t54","loan","T","2억 5,100만원"],["rate-change-budget","t54","monthly","M","142만원"],["rate-change-budget","t64","price","T","5억 1,600만원"],["rate-change-budget","t64","loan","T","2억 2,400만원"],["rate-change-budget","t64","monthly","M","141만원"],["rate-change-budget","tl44","price","T","3억 9,700만원"],["rate-change-budget","tl44","loan","T","1억 300만원"],["rate-change-budget","tl44","monthly","M","52만원"],["rate-change-budget","n0","price","T","3억 9,700만원"],["rate-change-budget","n0","loan","T","1억 300만원"],["rate-change-budget","n0","monthly","M","59만원"],["rate-change-budget","tl64","price","T","3억 9,700만원"],["rate-change-budget","tl64","loan","T","1억 300만원"],["rate-change-budget","tl64","monthly","M","65만원"],["rate-change-budget","tmix5","price","T","5억 5,900만원"],["rate-change-budget","tmix5","loan","T","2억 6,900만원"],["rate-change-budget","tmix5","monthly","M","152만원"],["rate-change-budget","tper5","price","T","6억원"],["rate-change-budget","tper5","loan","T","3억 1,000만원"],["rate-change-budget","tper5","monthly","M","175만원"]]};
+const V422_PAGES = {'newlywed-first-home':'신혼부부 생애최초, 현금 3억·합산 소득 1억 2천이면 얼마짜리 집을 살 수 있을까','first-job-budget':'사회초년생 현금 1억·연 소득 5천 — 서울·경기·대전에서 살 수 있는 집값','cash-rich-low-income':'현금은 많은데 소득이 적을 때 — 소득 기준이 대출을 정하는 구간','rate-change-budget':'금리가 1%p 오르면 살 수 있는 집값은 얼마나 줄까'};
+{
+  const asof = (html.match(/const POLICY_ASOF\s*=\s*'(\d{4})\.(\d{2})\.(\d{2})'/) || []).slice(1).map(Number);
+  const asofKo = asof.length ? `${asof[0]}년 ${asof[1]}월 ${asof[2]}일` : '?';
+  const art = read('articles.html'), sm = read('sitemap.xml');
+  const bad = [];
+  for (const [slug, h1] of Object.entries(V422_PAGES)) {
+    if (!exists(slug + '.html')) { bad.push(slug + ' 없음'); continue; }
+    const t = read(slug + '.html');
+    if (((t.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').trim() !== h1) bad.push(slug + ' h1');
+    if (!t.includes(`<p class="meta">작성 2026.12.01 · 정책 기준일 ${asofKo}</p>`)) bad.push(slug + ' 정책 기준일(' + asofKo + ')');
+    if (!art.includes(`<a href="/${slug}"><strong>${h1}</strong></a>`)) bad.push(slug + ' 글 목록');
+    if (!sm.includes(`<loc>https://www.myhome-price.com/${slug}</loc><lastmod>2026-12-01</lastmod>`)) bad.push(slug + ' sitemap');
+    if (!/<p class="src">출처:/.test(t)) bad.push(slug + ' 출처');
+  }
+  const missing = V422.expect.filter(([pg,,,,txt]) => !read(pg + '.html').includes(txt));
+  // 수도권 밖 생애최초 비율(POLICY firstTime.other)은 출처 대조 범위 밖 → 글에 쓰지 않는다(loan-limit 글과 같은 기준)
+  const fj = read('first-job-budget.html');
+  ok(!bad.length && !missing.length && V422.expect.length >= 100 && !/80%/.test(fj) && fj.includes('이 글에서 뺐습니다') && /<section id="cases"><h2>사례로 보는 계산<\/h2>/.test(art),
+     'v422 사례 글 4편 — 제목 = 글 목록 · sitemap · 정책 기준일 = POLICY_ASOF · 출처 · 글 속 숫자 ' + V422.expect.length + '개 · 수도권 밖 생애최초 비율 안 씀', JSON.stringify({bad, missing: missing.slice(0,5)}));
+  const w = html.slice(html.indexOf('<section id="welcome232"'), html.indexOf('</section>', html.indexOf('<section id="welcome232"')));
+  const d = (w.match(/<details class="faq422" id="faq422">[\s\S]*?<\/details>/) || [''])[0];
+  const c = ((html.match(/<style id="v422-faq">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const j = ((html.match(/<script id="v422-faq">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sizes = [...c.matchAll(/font-size:(\d+)px/g)].map(m => +m[1]);
+  ok(d && !/<details[^>]*\bopen\b/.test(d) && Object.keys(V422_PAGES).every(k => d.includes(`href="/${k}"`)) && !/\d\s*%|\d{1,3}(,\d{3})*만원|\d억/.test((d.match(/<p>[\s\S]*?<\/p>/g) || []).join(''))
+     && sizes.length && sizes.every(x => [13,14,16].includes(x)) && /track\('faq_open',\{\}\)/.test(j) && !/fetch\(|localStorage|S\./.test(j)
+     && html.indexOf('<style id="v422-faq">') < html.indexOf('<style id="v401-dark">') && html.indexOf('<script id="v422-faq">') < html.indexOf('<style id="v401-dark">'),
+     'v422 첫 화면 — 「계산 방법 · 자주 묻는 질문」 접힌 채 · 사례 글 4편 링크 · 금액 숫자 없음(정책이 바뀌어도 안 낡음) · 글자 13·14·16 · 펼침 사건 값 없음 · 다크 덩어리보다 앞');
+}
+// 109) v423 — 사례 글 2편 더(갈아타기 순서 · 배우자 신용대출). 숫자는 tools/v423(엔진 결과). 정책 수치가 바뀌면 브라우저 잠금이 알려 줌 → tools/v423/gen.py 머리 순서대로 다시 생성.
+const V423 = {"cases":{"s5b":{"S":{"cash":40000,"income":9000,"sgg":"11200","houseStatus":"multi","ownCount":1,"disposePlan":false},"D":null},"s5a":{"S":{"cash":40000,"income":9000,"sgg":"11200","houseStatus":"multi","ownCount":1,"disposePlan":true},"D":null},"s5n9":{"S":{"cash":90000,"income":9000,"sgg":"11200","houseStatus":"none"},"D":null},"s5n7":{"S":{"cash":70000,"income":9000,"sgg":"11200","houseStatus":"none"},"D":null},"s5n11":{"S":{"cash":110000,"income":9000,"sgg":"11200","houseStatus":"none"},"D":null},"s5gb":{"S":{"cash":40000,"income":9000,"sgg":"41281","houseStatus":"multi","ownCount":1,"disposePlan":false},"D":null},"s5ga":{"S":{"cash":40000,"income":9000,"sgg":"41281","houseStatus":"multi","ownCount":1,"disposePlan":true},"D":null},"c6a":{"S":{"cash":30000,"income":6000,"sgg":"11200","houseStatus":"first"},"D":null},"c6f":{"S":{"cash":30000,"income":4000,"sgg":"11200","houseStatus":"first","debtMonthly":104},"D":null},"c6b":{"S":{"cash":30000,"income":10000,"sgg":"11200","houseStatus":"first","debtMonthly":104},"D":null},"c6c":{"S":{"cash":25000,"income":10000,"sgg":"11200","houseStatus":"first"},"D":null},"c6d":{"S":{"cash":30000,"income":10000,"sgg":"11200","houseStatus":"first","debtMonthly":20},"D":null},"c6e":{"S":{"cash":30000,"income":10000,"sgg":"11200","houseStatus":"first"},"D":null}},"expect":[["switch-home-timing","s5b","price","T","3억 6,600만원"],["switch-home-timing","s5b","loan","T","0원"],["switch-home-timing","s5b","tax","T","3,080만원"],["switch-home-timing","s5a","price","T","5억 5,900만원"],["switch-home-timing","s5a","loan","T","1억 6,800만원"],["switch-home-timing","s5a","tax","T","610만원"],["switch-home-timing","s5n9","price","T","11억 9,200만원"],["switch-home-timing","s5n9","loan","T","3억 3,800만원"],["switch-home-timing","s5n9","tax","T","3,930만원"],["switch-home-timing","s5a","ltv","T","2억 2,300만원"],["switch-home-timing","s5a","dsr","T","3억 9,300만원"],["switch-home-timing","s5a","monthly","M","95만원"],["switch-home-timing","s5n7","price","T","9억 9,900만원"],["switch-home-timing","s5n7","loan","T","3억 3,800만원"],["switch-home-timing","s5n7","monthly","M","191만원"],["switch-home-timing","s5n9","monthly","M","191만원"],["switch-home-timing","s5n11","price","T","13억 8,300만원"],["switch-home-timing","s5n11","loan","T","3억 3,800만원"],["switch-home-timing","s5n11","monthly","M","191만원"],["switch-home-timing","s5gb","price","T","3억 9,300만원"],["switch-home-timing","s5gb","loan","T","0원"],["switch-home-timing","s5gb","tax","T","430만원"],["switch-home-timing","s5ga","price","T","7억 2,700만원"],["switch-home-timing","s5ga","loan","T","3억 4,500만원"],["switch-home-timing","s5ga","tax","T","1,470만원"],["couple-credit-case","c6a","price","T","4억 9,900만원"],["couple-credit-case","c6a","loan","T","2억 700만원"],["couple-credit-case","c6f","price","T","2억 9,400만원"],["couple-credit-case","c6f","loan","T","0원"],["couple-credit-case","c6b","price","T","5억 3,700만원"],["couple-credit-case","c6b","loan","T","2억 4,600만원"],["couple-credit-case","c6c","price","T","6억 1,400만원"],["couple-credit-case","c6c","loan","T","3억 7,400만원"],["couple-credit-case","c6b","dsr","T","3억 100만원"],["couple-credit-case","c6c","dsr","T","4억 3,700만원"],["couple-credit-case","c6b","dsr","R","3억 103만원"],["couple-credit-case","c6b","loan","R","2억 4,603만원"],["couple-credit-case","c6b","ltv","R","3억 7,597만원"],["couple-credit-case","c6d","price","T","6억 4,300만원"],["couple-credit-case","c6d","loan","T","3억 5,600만원"],["couple-credit-case","c6e","price","T","6억 6,800만원"],["couple-credit-case","c6e","loan","T","3억 8,200만원"],["couple-credit-case","c6b","monthly","M","139만원"],["couple-credit-case","c6c","monthly","M","211만원"]]};
+const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔까, 사고 나서 팔까','couple-credit-case':'맞벌이인데 배우자에게 신용대출이 있다면 — 합산·단독·먼저 갚기 비교'};
+{
+  const asof = (html.match(/const POLICY_ASOF\s*=\s*'(\d{4})\.(\d{2})\.(\d{2})'/) || []).slice(1).map(Number);
+  const asofKo = asof.length ? `${asof[0]}년 ${asof[1]}월 ${asof[2]}일` : '?';
+  const art = read('articles.html'), sm = read('sitemap.xml'), bad = [];
+  for (const [slug, h1] of Object.entries(V423_PAGES)) {
+    if (!exists(slug + '.html')) { bad.push(slug + ' 없음'); continue; }
+    const t = read(slug + '.html');
+    if (((t.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').trim() !== h1) bad.push(slug + ' h1');
+    if (!t.includes(`<p class="meta">작성 2026.12.01 · 정책 기준일 ${asofKo}</p>`)) bad.push(slug + ' 정책 기준일');
+    if (!art.includes(`<a href="/${slug}"><strong>${h1}</strong></a>`)) bad.push(slug + ' 글 목록');
+    if (!sm.includes(`<loc>https://www.myhome-price.com/${slug}</loc><lastmod>2026-12-01</lastmod>`)) bad.push(slug + ' sitemap');
+    if (!/<p class="src">출처:/.test(t)) bad.push(slug + ' 출처');
+    if (!html.includes(`href="/${slug}"`)) bad.push(slug + ' 첫 화면 자주 묻는 질문 링크');
+  }
+  if (!read('switch-home.html').includes('href="/switch-home-timing"')) bad.push('switch-home → 사례');
+  if (!read('couple-income.html').includes('href="/couple-credit-case"')) bad.push('couple-income → 사례');
+  const missing = V423.expect.filter(([pg,,,,txt]) => !read(pg + '.html').includes(txt));
+  const cc = read('couple-credit-case.html');
+  ok(!bad.length && !missing.length && V423.expect.length >= 40 && cc.includes('월 104만원, 연 1,248만원') && /DEBT_BULLET/.test(html),
+     'v423 사례 글 2편 — 제목 = 글 목록 · sitemap · 정책 기준일 · 출처 · 해설 글과 서로 링크 · 글 속 숫자 ' + V423.expect.length + '개', JSON.stringify({bad, missing: missing.slice(0,5)}));
 }
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
@@ -1625,8 +1692,10 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await page.waitForTimeout(400);   /* 앞 검사(v330) 「선택 완료」가 240ms 뒤 여는 주택 보유 시트까지 기다렸다가 닫음(닫힘 280ms) */
       await page.evaluate(()=>{if(!document.getElementById('qSheet').hidden)closeSheet('q');restart();});
       await page.waitForFunction(()=>document.getElementById('qSheet').hidden&&document.getElementById('qBack').hidden,null,{timeout:3000}).catch(()=>{});
-      const w352=await page.evaluate(()=>{const w=document.getElementById('welcome232');w.hidden=false;document.body.classList.add('welcome232-on');window.scrollTo(0,0);return {h:document.documentElement.scrollHeight,btn:document.getElementById('welcomeStart232').getBoundingClientRect().bottom};});
-      ok(w352.h<=844 && w352.btn<=844, 'v352 첫 화면이 390×844 한 장 안(시작 버튼 포함)', JSON.stringify(w352));
+      // v422 — 접힌 「자주 묻는 질문」 한 줄(faq)만큼은 문서가 길어져도 된다: 첫 화면(welcome232) 자체는 844 안 · 문서 높이는 844 + 그 한 줄(여백 포함)까지.
+      const w352=await page.evaluate(()=>{const w=document.getElementById('welcome232');w.hidden=false;document.body.classList.add('welcome232-on');window.scrollTo(0,0);const f=document.getElementById('faq422');const fr=f?f.getBoundingClientRect():null;
+        return {h:document.documentElement.scrollHeight,btn:document.getElementById('welcomeStart232').getBoundingClientRect().bottom,wb:Math.round(w.getBoundingClientRect().bottom),faq:fr?Math.round(fr.height+parseFloat(getComputedStyle(f).marginTop)):0};});
+      ok(w352.wb<=844 && w352.h<=844+w352.faq && w352.faq<=72 && w352.btn<=844, 'v352 첫 화면이 390×844 한 장 안(시작 버튼 포함 · v422 접힌 자주 묻는 질문 한 줄만 더)', JSON.stringify(w352));
       await page.locator('#welcomeStart232').click();
       const st=()=>page.evaluate(()=>({stage:window.__yk353&&window.__yk353.stage(),next:!document.getElementById('stepNext353').hidden,nextDis:document.getElementById('stepNext353').disabled,
         cta:!!document.getElementById('ctaBtn').getClientRects().length,cash:!!document.getElementById('main-cash')?.getClientRects().length,region:!!document.querySelector('#crows [data-mode="region"]')?.getClientRects().length,
@@ -2504,7 +2573,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
     }
     // v391 — 안내 페이지 15개 실측(390 · 1264): 흰 바탕 · 소제목(section) 테두리/면 없음 · 본문 16px · h1 28/30/36 · h2 스케일 · 낱말 줄바꿈 · 가로 넘침 없음
     {
-      const PG=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','switch-home'];
+      const PG=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
       for(const width of [390,1264]){
         const c391=await browser.newContext({viewport:{width,height:900},isMobile:width<960,hasTouch:width<960});const q=await c391.newPage();const e391=[];q.on('pageerror',e=>e391.push(e.message));
         await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
@@ -2824,7 +2893,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
     }
     // v403 — 안내 페이지 15개 실측(밝게 · 다크 × 390 · 1264): 글자 대비 미달 0 · 다크면 바탕이 어두움(밝기 0.05 미만) · 밝게면 바탕 밝음 · JS 오류 없음
     {
-      const G403=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','switch-home'];
+      const G403=['about','articles','budget-examples','buying-costs','couple-income','dsr-income-table','existing-debt','guide','loan-limit','price-band-cap','privacy','rate-type','regulated-area','room-deduction','newlywed-first-home','first-job-budget','cash-rich-low-income','rate-change-budget','switch-home-timing','couple-credit-case','switch-home'];
       for(const scheme of ['light','dark']) for(const width of [390,1264]){
         const c403=await browser.newContext({viewport:{width,height:900},isMobile:width<960,hasTouch:width<960,colorScheme:scheme});const q=await c403.newPage();const e403=[];q.on('pageerror',e=>e403.push(e.message));
         await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
@@ -3253,6 +3322,71 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await q2.goto('http://yeongkkeul.test/'); const nojs=await q2.evaluate(()=>{const app=document.getElementById('app');const kid=[...app.children].find(c=>!c.classList.contains('appbar'));return {cls:document.documentElement.className,vis:getComputedStyle(kid).visibility};}); await c2.close();
       ok(r.early && r.early.kid==='hidden' && r.early.bar==='visible' && /yk-boot/.test(r.early.cls) && !/yk-boot-done/.test(r.early.cls) && r.done && r.now==='visible' && !/yk-boot/.test(nojs.cls) && nojs.vis==='visible' && !e419.length,
          'v419 390px — 다 읽기 전 머리줄 밖 감춤(머리줄은 보임) · 다 읽은 뒤 첫 화면 보임 · JS 꺼짐이면 처음부터 보임', JSON.stringify({r,nojs}));
+    }
+    // v421 — 실측: 첫 화면 → 지역 → 무주택 → 현금 · 소득 → 대출 없음 → 결과 → 실거래 → 비교 동안 GA로 가는 사건 순서 · 값(금액 · 지역 코드)이 실리지 않음
+    {
+      const it421=[{name:'검증단지',dong:'옥수동',jibun:'1',areaM2:84,amountMan:40000,buildYear:2010,floor:5,y:2026,m:10,d:1}];
+      const c421=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const q=await c421.newPage();const e421=[];q.on('pageerror',e=>e421.push(e.message));
+      await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:true,items:it421,total:1}});
+        const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      /* GA 머리 스크립트가 gtag를 dataLayer.push로 만듦 → dataLayer에서 event만 읽음 */
+      await q.goto('http://yeongkkeul.test/'); await q.waitForTimeout(300);
+      await q.locator('#welcomeStart232').click(); await q.waitForTimeout(300);
+      await q.locator('#crows [data-mode="region"]').click(); await q.waitForTimeout(400); await q.locator('#qSheet button',{hasText:'서울'}).first().click(); await q.waitForTimeout(300); await q.locator('#qSheet button',{hasText:'성동구'}).first().click(); await q.waitForTimeout(200); await q.locator('#qClose').click(); await q.waitForTimeout(600);
+      await q.locator('#qSheet [data-house="none"]').first().click(); await q.waitForTimeout(700);
+      await q.locator('#main-cash').fill('31234'); await q.locator('#main-income').fill('8765'); await q.waitForTimeout(200);
+      await q.locator('#crows [data-mode="debt"]').click(); await q.waitForTimeout(400); await q.locator('#debtNone').click(); await q.waitForTimeout(500);
+      await q.locator('#ctaBtn').click(); await q.waitForTimeout(1200);
+      await q.locator('button[data-v208-tab="map"]').click(); await q.waitForTimeout(800); await q.locator('button[data-v208-tab="compare"]').click(); await q.waitForTimeout(500);
+      const ev=await q.evaluate(()=>(window.dataLayer||[]).filter(x=>x&&x[0]==='event').map(x=>[x[1],JSON.stringify(x[2]||{})])); await c421.close();
+      const names=ev.map(e=>e[0]+(e[1]!=='{}'?e[1]:'')).join(' ');
+      const want=['flow_start','flow_stage{"stage":1}','flow_field{"field":"region"}','flow_stage{"stage":2}','flow_field{"field":"house"}','flow_field{"field":"cash"}','flow_field{"field":"income"}','flow_field{"field":"debt"}','result_view','tab_view{"tab":"map"}','tab_view{"tab":"compare"}'];
+      let pos=0, inOrder=true; for(const w of want){ const i=names.indexOf(w,pos); if(i<0){inOrder=false;break;} pos=i; }
+      ok(inOrder && !/31234|8765|11200|성동|검증단지/.test(names) && !e421.length, 'v421 390px — 흐름 사건이 순서대로(시작 → 1단계 → 지역 → 2단계 → 주택 → 현금 → 소득 → 대출 → 결과 → 실거래 → 비교) · 금액 · 지역 코드 · 단지 이름 안 실림', names.slice(0,900));
+    }
+    // v422 — 사례 글 4편의 숫자를 지금 엔진으로 다시 계산해 글 문구와 대조(정책 수치가 바뀌면 여기서 걸림) · 첫 화면 「자주 묻는 질문」 펼침
+    {
+      const c422=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const q=await c422.newPage();const e422=[];q.on('pageerror',e=>e422.push(e.message));
+      await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:true,items:[],total:0}});
+        let file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!fs.existsSync(file)&&fs.existsSync(file+'.html'))file+='.html';if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await q.goto('http://yeongkkeul.test/'); await q.waitForTimeout(300);
+      const got=await q.evaluate(V=>{const base={cash:null,income:null,noLoan:false,mciCovered:false,loanCap:null,houseStatus:'none',ownCount:1,disposePlan:false,debtMonthly:0,lockedPrice:null,interior:0};
+        const keep={S:JSON.parse(JSON.stringify(S)),D:JSON.parse(JSON.stringify(D)),sim:SIM_RATE};const out={};
+        for(const [name,cs] of Object.entries(V.cases)){Object.assign(S,base,cs.S);Object.assign(D,cs.D||{rate:RATE_DEFAULT,years:30,rateType:'variable',fixedYears:0});SIM_RATE=null;
+          const c=ctx();const price=solveMaxPrice(man(S.cash),c);const r=calcCosts({...c,price});
+          out[name]={price,loan:r.mortgageLoan,ltv:r.limits.LTV,dsr:r.limits.DSR,cut:r.roomCut,tax:r.tax,broker:r.brokerFee,total:r.totalNeeded,monthly:monthlyPaymentCalc(r.mortgageLoan,simRate(),D.years)};}
+        Object.assign(S,keep.S);Object.assign(D,keep.D);SIM_RATE=keep.sim;return out;},V422);
+      const krw=n=>{if(n===0)return '0원';const e=Math.floor(n/10000),r=n%10000;return e&&r?`${e}억 ${r.toLocaleString('en-US')}만원`:e?`${e}억원`:`${r.toLocaleString('en-US')}만원`;};
+      const fm=(v,f)=>f==='T'?(v>=10000?Math.floor(v/100)*100:Math.floor(v/10)*10):f==='R'?Math.floor(v+0.5):Math.ceil(v-1e-9);
+      const diff=V422.expect.filter(([pg,cs,fd,f,txt])=>krw(fm(got[cs][fd]/1e4,f))!==txt).map(([pg,cs,fd,f,txt])=>`${pg}:${cs}.${fd} 글 ${txt} ≠ 엔진 ${krw(fm(got[cs][fd]/1e4,f))}`);
+      ok(!diff.length && Object.keys(got).length===Object.keys(V422.cases).length, 'v422 사례 글 숫자 '+V422.expect.length+'개 = 지금 계산 엔진 결과(사례 '+Object.keys(V422.cases).length+'개 재계산)', diff.slice(0,6).join(' | '));
+      const f0=await q.evaluate(()=>{const d=document.getElementById('faq422');const r=d.getBoundingClientRect();return {open:d.open,vis:getComputedStyle(d).visibility,h:Math.round(r.height),bodyV:d.querySelector('.faq422-b').checkVisibility()};});
+      await q.locator('#faq422 > summary').click(); await q.waitForTimeout(200);
+      const f1=await q.evaluate(()=>{const d=document.getElementById('faq422');return {open:d.open,h:Math.round(d.getBoundingClientRect().height),sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,ev:(window.dataLayer||[]).filter(x=>x&&x[0]==='event'&&x[1]==='faq_open').length};});
+      await q.setViewportSize({width:320,height:700}); await q.waitForTimeout(150);
+      const f2=await q.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));
+      await c422.close();
+      ok(!f0.open && f0.h>=44 && f0.h<=64 && f0.bodyV===false && f1.open && f1.h>600 && f1.ev===1 && f1.sw<=f1.cw && f2.sw<=f2.cw && !e422.length,
+         'v422 390px — 자주 묻는 질문 처음엔 접힘(한 줄 44~64px) · 누르면 펼침 · 펼침 사건 1번 · 390 · 320 가로 넘침 없음', JSON.stringify({f0,f1,f2,e422}));
+    }
+    // v423 — 사례 글 2편 숫자 = 지금 엔진 · 배우자 신용대출 월 104만원 = 계산기의 debtBulletParts(잔액 5,000 · 이자 20)
+    {
+      const c423=await browser.newContext({viewport:{width:390,height:844}});const q=await c423.newPage();const e423=[];q.on('pageerror',e=>e423.push(e.message));
+      await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:true,items:[],total:0}});
+        const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await q.goto('http://yeongkkeul.test/'); await q.waitForTimeout(300);
+      const got=await q.evaluate(V=>{const base={cash:null,income:null,noLoan:false,mciCovered:false,loanCap:null,houseStatus:'none',ownCount:1,disposePlan:false,debtMonthly:0,lockedPrice:null,interior:0};
+        const keep={S:JSON.parse(JSON.stringify(S)),D:JSON.parse(JSON.stringify(D)),sim:SIM_RATE};const out={};
+        for(const [name,cs] of Object.entries(V.cases)){Object.assign(S,base,cs.S);Object.assign(D,cs.D||{rate:RATE_DEFAULT,years:30,rateType:'variable',fixedYears:0});SIM_RATE=null;
+          const c=ctx();const price=solveMaxPrice(man(S.cash),c);const r=calcCosts({...c,price});
+          out[name]={price,loan:r.mortgageLoan,ltv:r.limits.LTV,dsr:r.limits.DSR,cut:r.roomCut,tax:r.tax,broker:r.brokerFee,total:r.totalNeeded,monthly:monthlyPaymentCalc(r.mortgageLoan,simRate(),D.years)};}
+        Object.assign(S,keep.S);Object.assign(D,keep.D);SIM_RATE=keep.sim;return {out,bullet:debtBulletParts({bulletBal:5000,bulletInt:20}).monthly};},V423);
+      await c423.close();
+      const krw=n=>{if(n===0)return '0원';const e=Math.floor(n/10000),r=n%10000;return e&&r?`${e}억 ${r.toLocaleString('en-US')}만원`:e?`${e}억원`:`${r.toLocaleString('en-US')}만원`;};
+      const fm=(v,f)=>f==='T'?(v>=10000?Math.floor(v/100)*100:Math.floor(v/10)*10):f==='R'?Math.floor(v+0.5):Math.ceil(v-1e-9);
+      const diff=V423.expect.filter(([pg,cs,fd,f,txt])=>krw(fm(got.out[cs][fd]/1e4,f))!==txt).map(([pg,cs,fd,f,txt])=>`${pg}:${cs}.${fd} 글 ${txt} ≠ 엔진 ${krw(fm(got.out[cs][fd]/1e4,f))}`);
+      const c6=V423.cases.c6b&&V423.cases.c6b.S.debtMonthly;
+      ok(!diff.length && got.bullet===104 && c6===got.bullet && !e423.length, 'v423 사례 글 숫자 '+V423.expect.length+'개 = 지금 계산 엔진 결과 · 신용대출 월 104만원 = debtBulletParts', diff.slice(0,6).join(' | ')+' bullet='+got.bullet);
     }
     ok(!errors.length,'v321 브라우저 JavaScript 실행 오류 없음',errors.join('\n'));
   }finally{await browser.close();}

@@ -10,7 +10,7 @@ import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} f
 
 export const DARK_ID = 'v401-dark';
 // 다크를 넣는 문서: 계산기 + 안내 페이지 15개(v403). 안내 페이지를 새로 만들면 여기에도 넣는다.
-export const PAGES = ['index.html','about.html','articles.html','budget-examples.html','buying-costs.html','couple-income.html','dsr-income-table.html','existing-debt.html','guide.html','loan-limit.html','price-band-cap.html','privacy.html','rate-type.html','regulated-area.html','room-deduction.html','switch-home.html'];
+export const PAGES = ['index.html','about.html','articles.html','budget-examples.html','buying-costs.html','couple-income.html','dsr-income-table.html','existing-debt.html','guide.html','loan-limit.html','price-band-cap.html','privacy.html','rate-type.html','regulated-area.html','room-deduction.html','switch-home.html','newlywed-first-home.html','first-job-budget.html','cash-rich-low-income.html','rate-change-budget.html','switch-home-timing.html','couple-credit-case.html'];
 const META_LIGHT='<meta name="theme-color" content="#F1F4F8" media="(prefers-color-scheme: light)">', META_DARK='<meta name="theme-color" content="#14181E" media="(prefers-color-scheme: dark)">';
 const MARK = ':not(.yk-light)';
 
@@ -181,5 +181,5 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
   for(const name of PAGES){ const file=path.join(root,name); const html=fs.readFileSync(file,'utf8'); const next=applyDark(html);
     if(check){ if(next!==html) stale.push(name); continue; }
     if(next!==html) fs.writeFileSync(file,next); const m=next.match(new RegExp(`<style id="${DARK_ID}">[\\s\\S]*?<\\/style>`))[0]; console.log(name.padEnd(22), '다크 덩어리', m.length, 'bytes'); }
-  if(check){ if(stale.length){ console.error('다크 덩어리가 생성 결과와 다름: '+stale.join(', ')+' — node tools/dark.mjs 로 다시 만드세요'); process.exit(1);} console.log('다크 덩어리 최신(16개 문서)'); }
+  if(check){ if(stale.length){ console.error('다크 덩어리가 생성 결과와 다름: '+stale.join(', ')+' — node tools/dark.mjs 로 다시 만드세요'); process.exit(1);} console.log('다크 덩어리 최신('+PAGES.length+'개 문서)'); }
 }

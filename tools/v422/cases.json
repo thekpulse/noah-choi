@@ -1,0 +1,341 @@
+[
+{
+"name": "n1",
+"S": {
+"cash": 30000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "n0",
+"S": {
+"cash": 30000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "n1c2",
+"S": {
+"cash": 20000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "n1c4",
+"S": {
+"cash": 40000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "n1c5",
+"S": {
+"cash": 50000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "n1i7",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "n1i9",
+"S": {
+"cash": 30000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "n1i15",
+"S": {
+"cash": 30000,
+"income": 15000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "fse1",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "11200",
+"houseStatus": "first"
+}
+},
+{
+"name": "fse0",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "fse1m",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "11200",
+"houseStatus": "first",
+"mciCovered": true
+}
+},
+{
+"name": "fgy1",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "41281",
+"houseStatus": "first"
+}
+},
+{
+"name": "fgy0",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "41281",
+"houseStatus": "none"
+}
+},
+{
+"name": "fgy1m",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "41281",
+"houseStatus": "first",
+"mciCovered": true
+}
+},
+{
+"name": "fdj0",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "30170",
+"houseStatus": "none"
+}
+},
+{
+"name": "r63",
+"S": {
+"cash": 60000,
+"income": 3000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "r43",
+"S": {
+"cash": 40000,
+"income": 3000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "r83",
+"S": {
+"cash": 80000,
+"income": 3000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "r6i5",
+"S": {
+"cash": 60000,
+"income": 5000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "r6i7",
+"S": {
+"cash": 60000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "r6i9",
+"S": {
+"cash": 60000,
+"income": 9000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "r6i12",
+"S": {
+"cash": 60000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "t34",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+},
+"D": {
+"rate": 3.4,
+"years": 30,
+"rateType": "variable",
+"fixedYears": 0
+}
+},
+{
+"name": "t44",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+},
+"D": {
+"rate": 4.4,
+"years": 30,
+"rateType": "variable",
+"fixedYears": 0
+}
+},
+{
+"name": "t54",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+},
+"D": {
+"rate": 5.4,
+"years": 30,
+"rateType": "variable",
+"fixedYears": 0
+}
+},
+{
+"name": "t64",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+},
+"D": {
+"rate": 6.4,
+"years": 30,
+"rateType": "variable",
+"fixedYears": 0
+}
+},
+{
+"name": "tl44",
+"S": {
+"cash": 30000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "none"
+},
+"D": {
+"rate": 4.4,
+"years": 30,
+"rateType": "variable",
+"fixedYears": 0
+}
+},
+{
+"name": "tl64",
+"S": {
+"cash": 30000,
+"income": 12000,
+"sgg": "11200",
+"houseStatus": "none"
+},
+"D": {
+"rate": 6.4,
+"years": 30,
+"rateType": "variable",
+"fixedYears": 0
+}
+},
+{
+"name": "tmix5",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+},
+"D": {
+"rate": 5.4,
+"years": 30,
+"rateType": "mixed",
+"fixedYears": 5
+}
+},
+{
+"name": "tper5",
+"S": {
+"cash": 30000,
+"income": 7000,
+"sgg": "11200",
+"houseStatus": "first"
+},
+"D": {
+"rate": 5.4,
+"years": 30,
+"rateType": "periodic",
+"fixedYears": 5
+}
+},
+{
+"name": "r6x",
+"S": {
+"cash": 60000,
+"income": null,
+"sgg": "11200",
+"houseStatus": "none"
+}
+},
+{
+"name": "fdj0m",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "30170",
+"houseStatus": "none",
+"mciCovered": true
+}
+}
+]
