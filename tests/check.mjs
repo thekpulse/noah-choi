@@ -1137,6 +1137,16 @@ ok(!/id="v356-hero-monthly"/.test(html) && !/heroMonthly356/.test(html), 'v369 �
   ok(/new MutationObserver\(queue\)\.observe\(document\.body,\{childList:true,subtree:true,characterData:true\}\)/.test(s416b) && !/\['heroDeals','heroFit408'/.test(s416b),
      'v418 규칙 — v416 손질은 문서 전체를 지켜봄(늦게 만들어지는 「사면」 줄도 덩어리 처리)');
 }
+// 106) v419 — 첫 화면 깜빡임 막기: 머리(<head>)에서 JS가 켜졌을 때만 머리줄 밖을 감추고 DOMContentLoaded 뒤 한 번에 보임 · 8초 안전장치
+{
+  const head = html.slice(0, html.indexOf('</head>'));
+  const b419 = ((head.match(/<script id="v419-boot">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const c419 = (head.match(/<style id="v419-boot">[\s\S]*?<\/style>/) || [])[0] || '';
+  ok(/d\.classList\.add\('yk-boot'\)/.test(b419) && /DOMContentLoaded/.test(b419) && /setTimeout\(done, ?8000\)/.test(b419) && !/fetch\(|localStorage|track\(/.test(b419)
+     && /html\.yk-boot:not\(\.yk-boot-done\) body>\*:not\(#app\),html\.yk-boot:not\(\.yk-boot-done\) #app>\*:not\(\.appbar\)\{visibility:hidden!important\}/.test(c419)
+     && !/display:none/.test(c419) && html.indexOf('<script id="v419-boot">')<html.indexOf('<body'),
+     'v419 규칙 — 머리에서 yk-boot(JS 켜짐일 때만) · 머리줄 밖 visibility 감춤(display 아님 — 자리 · 크기 계산 그대로) · DOMContentLoaded 뒤 · 8초 안전장치 · 조회 · 기록 없음');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3227,6 +3237,22 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await c417.close();
       ok(!r.home.length && !r.list.length && !r.cmp.length && /옥수파크힐스101동~116동/.test(r.title) && /(^|\|)옥수파크힐스(\||$)/.test(r.names) && /(^|\|)금호자이(\||$)/.test(r.names) && r.store==='옥수파크힐스101동~116동' && !e417.length,
          'v417 390px — 홈 · 실거래 목록 · 비교 탭에 보이는 단지 이름에 동 번호 없음 · title은 원래 이름 · 비교함 저장 이름 그대로', JSON.stringify(r).slice(0,1500));
+    }
+    // v419 — 실측: 문서를 다 읽기 전(첫 화면 요소가 처음 붙는 순간)에는 머리줄 밖이 감춰져 있고, 다 읽은 뒤에는 보임 · JS가 꺼지면 처음부터 보임
+    {
+      const c419=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const q=await c419.newPage();const e419=[];q.on('pageerror',e=>e419.push(e.message));
+      await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:true,items:[],total:0}});
+        const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await q.addInitScript(()=>{window.__b419=null;const mo=new MutationObserver(()=>{const app=document.getElementById('app');if(!app||window.__b419)return;const kid=[...app.children].find(c=>!c.classList.contains('appbar'));const bar=app.querySelector('.appbar');
+        if(kid&&bar){window.__b419={kid:getComputedStyle(kid).visibility,bar:getComputedStyle(bar).visibility,cls:document.documentElement.className};mo.disconnect();}});mo.observe(document,{childList:true,subtree:true});});
+      await q.goto('http://yeongkkeul.test/'); await q.waitForTimeout(400);
+      const r=await q.evaluate(()=>({early:window.__b419,done:document.documentElement.classList.contains('yk-boot-done'),now:getComputedStyle(document.getElementById('welcomeStart232')).visibility}));
+      await c419.close();
+      const c2=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});const q2=await c2.newPage();
+      await q2.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await q2.goto('http://yeongkkeul.test/'); const nojs=await q2.evaluate(()=>{const app=document.getElementById('app');const kid=[...app.children].find(c=>!c.classList.contains('appbar'));return {cls:document.documentElement.className,vis:getComputedStyle(kid).visibility};}); await c2.close();
+      ok(r.early && r.early.kid==='hidden' && r.early.bar==='visible' && /yk-boot/.test(r.early.cls) && !/yk-boot-done/.test(r.early.cls) && r.done && r.now==='visible' && !/yk-boot/.test(nojs.cls) && nojs.vis==='visible' && !e419.length,
+         'v419 390px — 다 읽기 전 머리줄 밖 감춤(머리줄은 보임) · 다 읽은 뒤 첫 화면 보임 · JS 꺼짐이면 처음부터 보임', JSON.stringify({r,nojs}));
     }
     ok(!errors.length,'v321 브라우저 JavaScript 실행 오류 없음',errors.join('\n'));
   }finally{await browser.close();}
