@@ -1300,6 +1300,16 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
     && html.indexOf('<script id="v426-mapsize">') > html.indexOf('ENGINE END') && html.indexOf('<script id="v426-mapsize">') < html.indexOf('<style id="v401-dark">');
   ok(mo && ro, 'v426 실거래 지도 — 목록 변경으로 다시 그릴 때 paintMap(placed.length > 0)(화면 유지) · 화면 유지해 다시 그릴 때 내려가던 단계(floor) 유지 · v426-mapsize ResizeObserver → autoResize(크기 0이면 안 함 · 조회 없음)', JSON.stringify({mo, ro}));
 }
+// 114) v427 — 비교 가격 흐름 차트 다크 색: 생성기 예외(EXTRAS)로 index.html 다크 덩어리에만 · 안내 페이지 다크 덩어리에는 없음
+{
+  const dk = h => ((h.match(/<style id="v401-dark">[\s\S]*?<\/style>/) || [])[0] || '');
+  const di = dk(html);
+  const need = ['.ct-view .tr-bridge[style*="#192332" i]{stroke:#C9D1DD!important}', '.ct-view li[style*="--series-color:#192332" i]{--series-color:#C9D1DD!important}', '.ct-view li[style*="--series-color:#1F5BFF" i] .ct-read-value b{color:#7FA0FF!important}', '.ct-view .ct-line[style*="#1F5BFF" i]'];
+  const miss = need.filter(x => !di.includes(x));
+  const leak = ['about.html', 'guide.html', 'loan-limit.html', 'first-job-budget.html'].filter(f => dk(read(f)).includes('ct-view'));
+  const colors = /var COLORS = \['#1F5BFF', '#192332', '#5972AD'\];/.test(html);
+  ok(!miss.length && !leak.length && colors, 'v427 비교 가격 흐름 다크 색 — 2번 #192332 → #C9D1DD · 1번 선 #3366FF · 1·3번 금액 밝힘(index.html 다크 덩어리에만 · 밝은 색 COLORS 그대로)', JSON.stringify({ miss, leak, colors }));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2828,6 +2838,37 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         &&r426.h1!==r426.h0&&r426.calls>=1&&r426.fit&&r426.lv0!=='deal'&&r426.g&&r426.lv1==='deal'&&r426.extra>0&&r426.z2===r426.z1&&r426.lv2==='deal'&&!e426.length;
       ok(good426, `v426 실거래 지도 — 목록 필터가 바뀌어 다시 그려도(단지 ${r426&&r426.n0}→${r426&&r426.n1}곳) 옮긴 화면 그대로 · 칸 높이가 바뀌면 지도 크기 다시 잼(autoResize ${r426&&r426.calls}번) · 동 → 단지로 내려간 뒤 주변 지역(${r426&&r426.extra}건)을 불러와 다시 그려도 단지 단계 그대로`, JSON.stringify({r426,e426}).slice(0,1500));
       await c426.close();
+    }
+    // v427 — 비교 「가격 흐름」 차트 다크 모드: 단지 색(COLORS · 인라인 style)이 다크 카드에서 보임(오너 캡처 2026-12-01 — 2번 먹색 금액 · 선이 카드와 같은 색)
+    //   선 · 점은 카드와 대비 3 이상 · 금액 글자 4.5 이상 · 번호 글자는 번호 바탕과 4.5 이상 · 밝은 모드는 원래 색 그대로
+    {
+      const lum=c=>{const m=String(c).match(/[\d.]+/g);if(!m)return 0;const f=x=>{x/=255;return x<=0.04045?x/12.92:Math.pow((x+0.055)/1.055,2.4);};return 0.2126*f(+m[0])+0.7152*f(+m[1])+0.0722*f(+m[2]);};
+      const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+      const names427=['검증래미안','검증푸르지오','검증자이']; const res427={};
+      for(const scheme of ['dark','light']){
+        const c427=await browser.newContext({viewport:{width:390,height:900},isMobile:true,hasTouch:true,colorScheme:scheme});const q=await c427.newPage();const e427=[];q.on('pageerror',e=>e427.push(e.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){const ymd=u.searchParams.get('ymd');return route.fulfill({json:{ok:true,total:3,items:names427.map((n,i)=>({name:n,dong:'검증동',jibun:String(i+1),areaM2:84,amountMan:[230000,250000,210000][i]+(Number(ymd.slice(4))%5)*1000*(i+1),buildYear:2010,floor:5,y:Number(ymd.slice(0,4)),m:Number(ymd.slice(4)),d:10}))}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.addInitScript(n=>{try{localStorage.setItem('yk-compare-v1',JSON.stringify(n.map((x,i)=>({k:x+'|검증동|11200',name:x,dong:'검증동',lawd:'11200',areaM2:84,amountMan:[240000,261000,215000][i],y:2026,m:11,d:10,floor:5,buildYear:2010}))));}catch(e){}},names427);
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:30000,income:9000,sgg:'11200',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForTimeout(500); await q.evaluate(()=>window.yk208Navigate&&window.yk208Navigate('compare')); await q.waitForTimeout(500);
+        const tb=q.locator('[data-ct-mode="trend"]'); if(await tb.count()){ await tb.first().scrollIntoViewIfNeeded(); await tb.first().click(); }
+        await q.waitForFunction(()=>document.querySelectorAll('#cmpTrend .ct-line').length>=3&&document.querySelectorAll('#cmpTrend .ct-month li').length===3,null,{timeout:8000}).catch(()=>{});
+        res427[scheme]=await q.evaluate(()=>{const cs=(e,p)=>e?getComputedStyle(e).getPropertyValue(p).trim():'';
+          let card=document.querySelector('#cmpTrend .ct-month'),bg='';while(card){const b=getComputedStyle(card).backgroundColor;if(b&&b!=='rgba(0, 0, 0, 0)'&&b!=='transparent'){bg=b;break;}card=card.parentElement;}
+          const byNo={};[...document.querySelectorAll('#cmpTrend .ct-line')].forEach(e=>{const st=e.getAttribute('style')||'';byNo[st]=cs(e,'stroke');});
+          const meds=[...document.querySelectorAll('#cmpTrend .ct-med')].map(e=>cs(e,'fill'));
+          const li=[...document.querySelectorAll('#cmpTrend .ct-month li')].map(l=>({v:cs(l.querySelector('.ct-read-value b'),'color'),ib:cs(l.querySelector('i'),'background-color'),it:cs(l.querySelector('i'),'color')}));
+          return {bg,lines:Object.values(byNo),meds:[...new Set(meds)],li};});
+        res427[scheme].err=e427; await c427.close();
+      }
+      const D=res427.dark,Lt=res427.light;
+      const darkOk=D&&D.bg&&D.lines.length===3&&D.lines.every(c=>cr(c,D.bg)>=3)&&D.meds.every(c=>cr(c,D.bg)>=3)&&D.li.length===3&&D.li.every(x=>cr(x.v,D.bg)>=4.5&&cr(x.it,x.ib)>=4.5)&&!D.err.length;
+      const lightOk=Lt&&Lt.lines.join('|')==='rgb(31, 91, 255)|rgb(25, 35, 50)|rgb(89, 114, 173)'&&Lt.li.map(x=>x.v).join('|')==='rgb(31, 91, 255)|rgb(25, 35, 50)|rgb(89, 114, 173)'&&!Lt.err.length;
+      ok(darkOk&&lightOk, `v427 비교 가격 흐름 다크 — 단지 선 3개 카드 대비 ${D?D.lines.map(c=>cr(c,D.bg).toFixed(1)).join('·'):'?'} · 금액 ${D?D.li.map(x=>cr(x.v,D.bg).toFixed(1)).join('·'):'?'} · 번호 4.5 이상 · 밝은 모드 원래 색`, JSON.stringify(res427).slice(0,1500));
     }
     // v396 — 실거래 탭 고르기 단추 실측(320 · 390 · 1264 · 지도 보기 + 목록 보기): 고른 것 모두 rgb(36, 88, 255) · 700 / 안 고른 것 rgb(70, 82, 98) · 600 /
     //   글자 14(쪽 탭 「내 지역 | 서울 25개 구」만 16) / 붙은 단추 틀 둘 다 rgb(228, 232, 241) / 모서리 10 · 14 · 999 · 0 밖 없음 / 필터 흰 면 · 높이 = 정렬 줄 / 분포 접기 줄 14 · 600 · 먹색

@@ -152,6 +152,19 @@ const XP=':root'+MARK+':not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6) ';
 const EXTRAS=[
   ['.sw::after, .main-no-loan input::before', 'background:#F2F4F7!important'],
   ['.sw:not(.on):not([aria-checked="true"])::before, .main-no-loan input:not(:checked)', 'background:#3A3F47!important'],
+  // v427 — 비교 「가격 흐름」 차트 단지 색(스크립트 문자열 COLORS = #1F5BFF · #192332 · #5972AD — 인라인 style이라 위 일반 규칙이 못 잡음).
+  //   2번 #192332(먹색)는 다크 카드(#23272C)와 대비 1.1 → 선 · 점 · 번호 · 금액 모두 밝은 회색 #C9D1DD(대비 9.9 이상) · 번호 글자는 어둡게.
+  //   3번 선은 그대로(3.2) · 1번 · 3번 금액 글자는 밝힘(#7FA0FF 6.1 · #8EA3CF 6.0 — 14px 굵은 글자 4.5 기준). 오너 캡처 2026-12-01.
+  ['.ct-view .ct-line[style*="#192332" i], .ct-view .tr-bridge[style*="#192332" i]', 'stroke:#C9D1DD!important', 'ct-view'],
+  ['.ct-view .ct-med[style*="#192332" i], .ct-view .ct-sel[style*="#192332" i]', 'fill:#C9D1DD!important', 'ct-view'],
+  ['.ct-view [style*="background:#192332" i]', 'background:#C9D1DD!important;color:#14181E!important', 'ct-view'],
+  ['.ct-view li[style*="--series-color:#192332" i]', '--series-color:#C9D1DD!important', 'ct-view'],
+  ['.ct-view li[style*="--series-color:#192332" i] > i', 'color:#14181E!important', 'ct-view'],
+  ['.ct-view li[style*="--series-color:#1F5BFF" i] .ct-read-value b', 'color:#7FA0FF!important', 'ct-view'],
+  //   1번 파랑 선 · 점도 다크 카드와 2.9 → #3366FF(3.2 · 그림 기준 3 이상, 흰 번호 글자와도 4.7) — 선 · 점만
+  ['.ct-view .ct-line[style*="#1F5BFF" i], .ct-view .tr-bridge[style*="#1F5BFF" i]', 'stroke:#3366FF!important', 'ct-view'],
+  ['.ct-view .ct-med[style*="#1F5BFF" i], .ct-view .ct-sel[style*="#1F5BFF" i]', 'fill:#3366FF!important', 'ct-view'],
+  ['.ct-view li[style*="--series-color:#5972AD" i] .ct-read-value b', 'color:#8EA3CF!important', 'ct-view'],
 ];
 export function buildDark(html){
   const styles=[]; html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g,(all,attr,css)=>{ if(!attr.includes(`id="${DARK_ID}"`)) styles.push(css); return all; });
@@ -166,7 +179,8 @@ export function buildDark(html){
   const inl=[...new Set(rest.match(/style="(?:background|color):#[0-9a-fA-F]{3,6}"/g)||[])].sort();
   for(const a of inl){ const [, prop, hx]=a.match(/^style="([\w-]+):(#[0-9a-fA-F]+)"$/);
     body+=`:root${MARK} [style="${prop}:${hx}"]{${prop}:${fmt(mapColor(hexTo(hx),prop==='color'?'text':'surface'))}!important}`; }
-  for(const [sel,decl] of EXTRAS) body+=splitTop(sel,',').map(x=>XP+x.trim()).join(',')+'{'+decl+'}';
+  for(const [sel,decl,need] of EXTRAS){ if(need && !html.includes(need)) continue;   // v427 — 세 번째 칸이 있으면 그 글자가 든 문서에만(비교 차트 색은 index.html만)
+    body+=splitTop(sel,',').map(x=>XP+x.trim()).join(',')+'{'+decl+'}'; }
   return `<style id="${DARK_ID}">\n/* v401 — 다크 모드(폰 · PC 설정이 다크일 때 자동). tools/dark.mjs 가 만든 덩어리 — 손으로 고치지 말고 생성기를 다시 돌린다. 원리 · 색 옮기는 규칙은 생성기 머리 주석. */\n@media (prefers-color-scheme:dark){:root${MARK}{color-scheme:dark}${body}}\n</style>`;
 }
 export function applyDark(html){
