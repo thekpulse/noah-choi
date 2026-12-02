@@ -128,6 +128,15 @@
 }
 },
 {
+"name": "fdj1",
+"S": {
+"cash": 10000,
+"income": 5000,
+"sgg": "30170",
+"houseStatus": "first"
+}
+},
+{
 "name": "fdj0",
 "S": {
 "cash": 10000,
