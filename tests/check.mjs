@@ -1331,6 +1331,29 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
     && html.indexOf('<script id="v429-result-more">') < html.indexOf('<style id="v401-dark">') && html.indexOf('<script id="v429-result-more">') > html.indexOf('ENGINE END');
   ok(good, 'v429 PC 결과 화면 — 오른쪽 칸이 120px 넘게 길 때만 「더 알아보기」를 왼쪽 칸 저장/공유 아래로(1025px 이상 · 색 · 고정 없음 · 조회 없음)');
 }
+// 117) v430 — 「서울 25개 구 보기」 예상 집값 ±5% 거래 단지 표: 받은 거래만 읽음(조회 · 금액 로그 없음) · 면적 탭 3개 · 구마다 3곳 · 실패 구는 0곳으로 세지 않음 · 「추천」 없음 · 이미지는 밝게
+{
+  const j430 = ((html.match(/<script id="v430-reach-table">[\s\S]*?<\/script>/) || [])[0] || '');
+  const c430 = ((html.match(/<style id="v430-reach-table">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const code430 = j430.replace(/\/\*[\s\S]*?\*\//g, '');
+  const tracks = [...code430.matchAll(/tr\('([a-z_]+)', \{([^}]*)\}/g)].map(m => m[1] + ':' + m[2]);
+  const good = /var LO = 0\.95, HI = 1\.05, PER_GU = 3;/.test(code430)
+    && /a <= 60;/.test(code430) && /a > 60 && a <= 85;/.test(code430) && /a > 85;/.test(code430)
+    && /r\.st\.state === 'failed'\)\{ out\.failed\.push\(nm\); return; \}/.test(code430) && /거래가 없다는 뜻이 아니에요/.test(code430)
+    && /if\(!m\.ok\) return;/.test(code430)
+    && !/fetch\(|XMLHttpRequest|localStorage|sessionStorage|추천|유망|저평가|싸다|살 만/.test(code430)
+    && tracks.length === 2 && tracks.every(t => /^reach_table_(save:\s*tab:cur, took: sec < 2 \? 'under2s'|tab:\s*tab:cur\s*)/.test(t)) && !/amount|budget|price/i.test(tracks.join(''))
+    && /doc\.documentElement\.classList\.add\('yk-light'\)/.test(code430) && /is-img430/.test(code430)
+    && /data-tb430="' \+ x\.k \+ '" aria-pressed=/.test(code430) && /data-html2canvas-ignore="true">' \+ CLS\.map/.test(code430)
+    && /국토교통부 실거래 기준\(해제 거래 제외\) · 최근 거래가이며 지금 나와 있는 매물 가격이 아니에요/.test(code430)
+    && /isInAppBrowser\(navigator\.userAgent\)\) return preview\(\);/.test(code430) && /matchMedia\('\(pointer:coarse\)'\)\.matches\) return preview\(\);/.test(code430)
+    && /document\.addEventListener\('reach328:paint', paint\);/.test(code430)
+    && /setTimeout\(function\(\)\{ try\{ document\.dispatchEvent\(new Event\('reach328:paint'\)\); \}catch\(e\)\{\} \}, 0\);/.test(html)
+    && /window\.__reach328 = \{ data:function\(\)\{ var rows = build\(\); return \{ status:R\.status, visible:visible\(\), months:R\.months, rows:rows, phrase:budgetPhrase\(rows\), nMonths:nMonths\(\) \}; \} \};/.test(html)
+    && c430.length > 0 && !/font-size:(?!(?:13|14|16|17|19|26|30)px)[^;}]+|\d\.5px/.test(c430)
+    && html.indexOf('<script id="v430-reach-table">') > html.indexOf('ENGINE END') && html.indexOf('<script id="v430-reach-table">') < html.indexOf('<style id="v401-dark">');
+  ok(good, 'v430 25개 구 보기 단지 표 — 예상 집값 95%~105% · 면적 탭 60이하/60~85/85초과 · 구마다 3곳 · 실패 구 따로 적음 · 조회 · 금액 로그 · 「추천」 없음 · 이미지 밝게 · 인앱/터치는 미리보기');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2938,6 +2961,64 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       if(mid.mv) bad.push('960 mv429');
       if(many.err.length||few.err.length||mid.err.length) bad.push('오류 '+[...many.err,...few.err,...mid.err].join('|'));
       ok(!bad.length, `v429 PC 결과 화면 실측 — 거래 많음: 「더 알아보기」 왼쪽 칸(저장/공유 아래 ${many.more&&many.card?many.more.t-many.card.b:'?'}px · 두 칸 끝 차이 ${many.more&&many.em?Math.abs(many.more.b-many.em.b):'?'}px) · 거래 적음: 전체 폭 그대로 · 960 그대로`, bad.join(', '));
+    }
+    // v430 — 25개 구 보기 단지 표 실측(합성 실거래 · 구로구는 조회 실패): 표가 보임 · 탭 3개(기본 60~85㎡) · 구마다 3곳 이하 · 모든 단지가 그 구 예상 집값 95%~105% ·
+    //   면적이 탭 범위 안 · 실패 구는 「조회하지 못한 구」로 · 탭을 눌러도 조회가 늘지 않음 · 「추천」 없음 · 다크 모드에서도 저장 그림은 흰 바탕
+    {
+      const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+      let BUD={},calls=0;const NM=['한빛','푸른숲','새솔','다온','해오름','라온','늘봄','가람','도담','미르'];
+      const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+      const gu=(code,ymd)=>{if(code==='11530')return {ok:false};const r=rng(Number(code)+Number(ymd)),b=BUD[code]||150000,d=[];
+        NM.forEach((n,i)=>{const area=[49.9,59.9,74.8,84.9,84.9,101.2,114.8,59.9,84.9,134.5][i],amt=Math.round(b*(0.88+r()*0.24)/100)*100;if(r()<0.75)d.push([amt,area,1+Math.floor(r()*27),n+(Number(code)%7+1)+'단지','검증'+(i%3+1)+'동',2+Math.floor(r()*20),1995+Math.floor(r()*30)]);});
+        return {ok:true,total:d.length,d};};
+      await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
+        if(u.pathname==='/api/apt-reach'){calls++;const ymd=u.searchParams.get('ymd'),g={};Object.keys(BUD).forEach(k=>g[k]=gu(k,ymd));return route.fulfill({json:{ok:true,ymd:Number(ymd),failed:1,gu:g}});}
+        if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+        const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+      await q.evaluate(()=>{Object.assign(S,{cash:100000,income:15000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+      await q.waitForTimeout(600);
+      BUD=await q.evaluate(()=>{const o={};REACH_TILES.forEach(t=>o[t[0]]=dealBudgetFor(t[0]));return o;});
+      await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(400); await q.evaluate(()=>window.__yk357&&window.__yk357.show('reach',{query:false})); await q.waitForTimeout(500);
+      if(await q.locator('#reach344Preview').isVisible().catch(()=>false)) await q.locator('#reach344Preview').click(); else await q.locator('#reach328Go').click().catch(()=>{});
+      await q.waitForFunction(()=>{const r=document.getElementById('reach430');return r&&!r.hidden;},null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(300);
+      const callsBefore=calls;
+      const look=()=>q.evaluate(()=>{const w=document.getElementById('reach430');if(!w)return null;
+        const D=window.__reach328.data(),T=window.__reach430.tableData(D),bud={};D.rows.forEach(r=>bud[r.code]=r.budget);
+        const out=[];for(const k of ['s','m','l'])for(const g of T.byCls[k])for(const x of g.list){const a=Number(x.last.amountMan),ar=Number(x.last.areaM2),b=bud[g.code];
+          out.push({k,in:a>=Math.round(b*0.95)&&a<=Math.round(b*1.05),ar:k==='s'?ar<=60:k==='m'?ar>60&&ar<=85:ar>85,n:g.list.length});}
+        return {hidden:w.hidden,tabs:[...w.querySelectorAll('[data-tb430]')].map(b=>b.dataset.tb430+(b.getAttribute('aria-pressed')==='true'?'*':'')),
+          gus:w.querySelectorAll('.tb430-gu').length,maxLi:Math.max(0,...[...w.querySelectorAll('.tb430-gu')].map(s=>s.querySelectorAll('li').length)),
+          shownLi:w.querySelectorAll('.tb430-gu li').length,items:out,failedTxt:(w.querySelector('.reach328-issue')||{}).textContent||'',text:w.textContent,
+          guroInTable:[...w.querySelectorAll('.tb430-gu h4')].some(h=>/구로구/.test(h.textContent)),save:!!document.getElementById('reach430Save')};});
+      const a=await look();
+      if(a&&!a.hidden){await q.locator('#reach430 [data-tb430="s"]').click(); await q.waitForTimeout(300);}
+      const b=a&&!a.hidden?await look():null;
+      const img=await q.evaluate(async()=>{await ensureHtml2canvas();const w=document.getElementById('reach430');if(!w)return {err:'표 없음'};
+        const cv=await html2canvas(w,{backgroundColor:'#ffffff',scale:1,onclone:d=>{d.documentElement.classList.add('yk-light');d.getElementById('reach430').classList.add('is-img430');}});
+        const x=cv.getContext('2d');const p=[[4,4],[cv.width-5,cv.height-5],[4,Math.round(cv.height/2)],[cv.width-5,4]].map(([i,j])=>[...x.getImageData(i,j,1,1).data].slice(0,3).join(','));
+        return {w:cv.width,h:cv.height,p};}).catch(err=>({err:String(err)}));
+      await c.close();
+      const bad=[];
+      if(!a||a.hidden) bad.push('표 없음');
+      else{
+        if(a.tabs.join()!=='s,m*,l') bad.push('탭 '+a.tabs.join());
+        if(b.tabs.join()!=='s*,m,l') bad.push('탭 누른 뒤 '+b.tabs.join());
+        if(a.gus<15) bad.push('구 '+a.gus);
+        if(a.maxLi>3||b.maxLi>3) bad.push('구마다 '+a.maxLi+'/'+b.maxLi);
+        const all=a.items;
+        if(!all.length||all.some(x=>!x.in)) bad.push('범위 밖 '+all.filter(x=>!x.in).length);
+        if(all.some(x=>!x.ar)) bad.push('면적 탭 밖 '+all.filter(x=>!x.ar).length);
+        if(a.items.filter(x=>x.k==='m').length!==a.shownLi||b.items.filter(x=>x.k==='s').length!==b.shownLi) bad.push('보인 줄 '+a.shownLi+'/'+b.shownLi);
+        if(!/조회하지 못한 구: 구로구 \(거래가 없다는 뜻이 아니에요\)/.test(a.failedTxt)||a.guroInTable) bad.push('실패 구 '+a.failedTxt);
+        if(/추천|유망|저평가/.test(a.text+b.text)) bad.push('평가 문구');
+        if(!/95%~105%/.test(a.text)||!/지금 나와 있는 매물 가격이 아니에요/.test(a.text)) bad.push('설명 줄');
+        if(!a.save) bad.push('저장 단추');
+        if(calls!==callsBefore) bad.push('탭 누를 때 조회 '+(calls-callsBefore));
+        if(!img||img.err||img.w!==760||img.p.some(v=>v!=='255,255,255')) bad.push('그림 '+JSON.stringify(img));
+      }
+      if(e.length) bad.push('오류 '+e.join('|'));
+      ok(!bad.length, `v430 25개 구 보기 단지 표 실측(합성 실거래) — 탭 3개(기본 60~85㎡) · ${a&&a.gus}개 구 · 구마다 3곳 이하 · 표에 든 ${a?a.items.length:0}줄 모두 그 구 예상 집값 95%~105% · 구로구 실패 따로 · 탭 눌러도 조회 0 · 다크에서도 그림 흰 바탕(760px)`, bad.join(', '));
     }
     // v396 — 실거래 탭 고르기 단추 실측(320 · 390 · 1264 · 지도 보기 + 목록 보기): 고른 것 모두 rgb(36, 88, 255) · 700 / 안 고른 것 rgb(70, 82, 98) · 600 /
     //   글자 14(쪽 탭 「내 지역 | 서울 25개 구」만 16) / 붙은 단추 틀 둘 다 rgb(228, 232, 241) / 모서리 10 · 14 · 999 · 0 밖 없음 / 필터 흰 면 · 높이 = 정렬 줄 / 분포 접기 줄 14 · 600 · 먹색
