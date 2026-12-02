@@ -17776,6 +17776,16 @@ html body.yk208 #app #reach328 .tb430.is-img430{width:760px;margin:0;padding:24p
 html body.yk208 #app #reach328 .tb430.is-img430 .tb430-cols{column-count:2;column-gap:28px}
 html body.yk208 #app #reach328 .tb430.is-img430 .tb430-gu{break-inside:avoid;margin:0 0 14px}
 html body.yk208 #app #reach328 .tb430.is-img430 .tb430-gu .reach328-deals li{padding:6px 0}
+/* v431 — 범위 둘째 줄 · 단 묶음이 첫 구 위 여백을 삼키지 않게(flow-root → 두 단 첫 줄 높이 같음) ·
+   PC(960px 이상)도 두 단: 카드 폭 1,000px 남짓에서 단지명과 금액이 너무 멀어짐(오너 캡처 2026-12-03) */
+html body.yk208 #app #reach328 .tb430-range{display:block}
+html body.yk208 #app #reach328 .tb430-cols{display:flow-root}
+html body.yk208 #app #reach328 .tb430.is-img430 .tb430-cols{margin-top:12px}
+@media (min-width:960px){
+  html body.yk208 #app #reach328 .tb430:not(.is-img430) .tb430-cols{column-count:2;column-gap:40px}
+  html body.yk208 #app #reach328 .tb430:not(.is-img430) .tb430-gu{break-inside:avoid;margin:0 0 20px}
+  html body.yk208 #app #reach328 .tb430:not(.is-img430) .tb430-cols{margin-top:16px}
+}
 </style>
 <script id="v430-reach-table">
 /* v430 — 「서울 25개 구 보기」 조회를 마친 뒤, 받은 거래(window.__reach328 — 읽기 전용)로 구별 단지 표를 그립니다.
@@ -17850,10 +17860,11 @@ html body.yk208 #app #reach328 .tb430.is-img430 .tb430-gu .reach328-deals li{pad
       cur = T.byCls.m.length ? 'm' : CLS.map(function(c){ return c.k; }).sort(function(a, b){ return count(T.byCls[b]) - count(T.byCls[a]); })[0];
     }
     var c = CLS.filter(function(x){ return x.k === cur; })[0], gs = T.byCls[cur];
-    var range = T.same && T.budget > 0 ? ' (' + won(Math.round(T.budget * LO)) + ' ~ ' + won(Math.round(T.budget * HI)) + ')' : '';
+    /* v431 — 금액 범위는 둘째 줄로(괄호 안에 두면 iPhone 저장 그림에서 「(」 뒤에서 줄이 꺾임) */
+    var range = T.same && T.budget > 0 ? '<span class="tb430-range">범위 ' + won(Math.round(T.budget * LO)) + ' ~ ' + won(Math.round(T.budget * HI)) + '</span>' : '';
     var html = '<h3>' + h(T.label) + ' ±5% 거래 단지</h3>'
-      + '<p class="tb430-sum">최근 ' + D.nMonths + '개월 · ' + h(c.name) + ' · ' + h(T.label) + '의 95%~105%' + h(range) + ' 거래가 있는 단지 <b>' + count(gs) + '곳</b>'
-      + (gs.length ? ' · ' + gs.length + '개 구' : '') + '</p>'
+      + '<p class="tb430-sum">최근 ' + D.nMonths + '개월 · ' + h(c.name) + ' · ' + h(T.label) + '의 95%~105% 거래가 있는 단지 <b>' + count(gs) + '곳</b>'
+      + (gs.length ? ' · ' + gs.length + '개 구' : '') + range + '</p>'
       + '<div class="tb430-tabs" role="group" aria-label="전용면적" data-html2canvas-ignore="true">' + CLS.map(function(x){
           return '<button type="button" data-tb430="' + x.k + '" aria-pressed="' + (x.k === cur) + '">' + h(x.label) + '<small>' + count(T.byCls[x.k]) + '곳</small></button>';
         }).join('') + '</div>';
@@ -17887,7 +17898,10 @@ html body.yk208 #app #reach328 .tb430.is-img430 .tb430-gu .reach328-deals li{pad
       return document.fonts && document.fonts.ready ? wait(document.fonts.ready, 3000) : null;
     }).then(function(){
       return html2canvas(wrap, { backgroundColor:'#ffffff', scale:2, useCORS:true,
-        onclone:function(doc){ doc.documentElement.classList.add('yk-light'); var w = doc.getElementById('reach430'); if(w) w.classList.add('is-img430'); },
+        onclone:function(doc){ doc.documentElement.classList.add('yk-light');
+          /* v431 — iPhone은 화면보다 넓은(760px) 복제본의 긴 문단 글자를 저절로 키움(오너 캡처 2026-12-03) → 복제본에서만 끔 */
+          doc.documentElement.style.setProperty('-webkit-text-size-adjust', '100%'); doc.documentElement.style.setProperty('text-size-adjust', '100%');
+          var w = doc.getElementById('reach430'); if(w) w.classList.add('is-img430'); },
         ignoreElements:function(n){ return n.parentElement === document.body && !n.contains(wrap) && !/^(STYLE|LINK)$/.test(n.tagName); } });
     }).then(function(canvas){
       return new Promise(function(r){ canvas.toBlob(function(b){ r({ canvas:canvas, blob:b }); }, 'image/png'); });

@@ -1354,6 +1354,17 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
     && html.indexOf('<script id="v430-reach-table">') > html.indexOf('ENGINE END') && html.indexOf('<script id="v430-reach-table">') < html.indexOf('<style id="v401-dark">');
   ok(good, 'v430 25개 구 보기 단지 표 — 예상 집값 95%~105% · 면적 탭 60이하/60~85/85초과 · 구마다 3곳 · 실패 구 따로 적음 · 조회 · 금액 로그 · 「추천」 없음 · 이미지 밝게 · 인앱/터치는 미리보기');
 }
+// 118) v431 — 단지 표 다듬기: 저장 그림 복제본은 iPhone 글자 자동 확대 끔 · 금액 범위 둘째 줄 · 단 묶음 flow-root(두 단 첫 줄 맞춤) · PC 960px 이상 두 단
+{
+  const j431 = ((html.match(/<script id="v430-reach-table">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const c431 = ((html.match(/<style id="v430-reach-table">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const good = /onclone:function\(doc\)\{ doc\.documentElement\.classList\.add\('yk-light'\);\s*doc\.documentElement\.style\.setProperty\('-webkit-text-size-adjust', '100%'\); doc\.documentElement\.style\.setProperty\('text-size-adjust', '100%'\);/.test(j431)
+    && /'<span class="tb430-range">범위 ' \+ won\(Math\.round\(T\.budget \* LO\)\)/.test(j431) && !/' \(' \+ won\(/.test(j431)
+    && /\.tb430-range\{display:block\}/.test(c431) && /\.tb430-cols\{display:flow-root\}/.test(c431)
+    && /@media \(min-width:960px\)\{\s*html body\.yk208 #app #reach328 \.tb430:not\(\.is-img430\) \.tb430-cols\{column-count:2;column-gap:40px\}\s*html body\.yk208 #app #reach328 \.tb430:not\(\.is-img430\) \.tb430-gu\{break-inside:avoid;margin:0 0 20px\}/.test(c431)
+    && !/#[0-9a-fA-F]{3,8}\b[^}]*\}\s*$/.test(c431.slice(c431.indexOf('.tb430-range')));
+  ok(good, 'v431 단지 표 — 저장 그림 iPhone 글자 자동 확대 끔 · 금액 범위 둘째 줄 · 두 단 첫 줄 맞춤(flow-root) · PC 960px 이상 두 단(색 없음)');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2995,10 +3006,22 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       if(a&&!a.hidden){await q.locator('#reach430 [data-tb430="s"]').click(); await q.waitForTimeout(300);}
       const b=a&&!a.hidden?await look():null;
       const img=await q.evaluate(async()=>{await ensureHtml2canvas();const w=document.getElementById('reach430');if(!w)return {err:'표 없음'};
-        const cv=await html2canvas(w,{backgroundColor:'#ffffff',scale:1,onclone:d=>{d.documentElement.classList.add('yk-light');d.getElementById('reach430').classList.add('is-img430');}});
-        const x=cv.getContext('2d');const p=[[4,4],[cv.width-5,cv.height-5],[4,Math.round(cv.height/2)],[cv.width-5,4]].map(([i,j])=>[...x.getImageData(i,j,1,1).data].slice(0,3).join(','));
-        return {w:cv.width,h:cv.height,p};}).catch(err=>({err:String(err)}));
+        const cv=await html2canvas(w,{backgroundColor:'#ffffff',scale:1,onclone:d=>{d.documentElement.classList.add('yk-light');d.getElementById('reach430').classList.add('is-img430');
+          const k=d.querySelector('#reach430 .tb430-key').getBoundingClientRect(),tops={};for(const g of d.querySelectorAll('#reach430 .tb430-gu')){const r=g.getBoundingClientRect(),L=Math.round(r.left);tops[L]=Math.min(tops[L]??1e9,r.top);}
+          const t=Object.values(tops);window.__al431={cols:t.length,diff:Math.round(Math.max(...t)-Math.min(...t)),gap:Math.round(Math.min(...t)-k.bottom)};}});
+        const x=cv.getContext('2d');const al=window.__al431||null;const p=[[4,4],[cv.width-5,cv.height-5],[4,Math.round(cv.height/2)],[cv.width-5,4]].map(([i,j])=>[...x.getImageData(i,j,1,1).data].slice(0,3).join(','));
+        return {w:cv.width,h:cv.height,p,al};}).catch(err=>({err:String(err)}));
+      let pc=null;
+      if(a&&!a.hidden){await q.setViewportSize({width:1264,height:900});await q.waitForTimeout(300);
+        pc=await q.evaluate(()=>{const tops={};for(const g of document.querySelectorAll('#reach430 .tb430-gu')){const r=g.getBoundingClientRect(),L=Math.round(r.left);tops[L]=Math.min(tops[L]??1e9,r.top);}const t=Object.values(tops);
+          const li=document.querySelector('#reach430 .tb430-gu li'),lr=li.getBoundingClientRect(),em=li.querySelector('em').getBoundingClientRect(),b=li.querySelector('b').getBoundingClientRect();
+          return {cols:t.length,diff:Math.round(Math.max(...t)-Math.min(...t)),span:Math.round(b.right-em.left),liW:Math.round(lr.width),range:(e=>e?getComputedStyle(e).display:'없음')(document.querySelector('#reach430 .tb430-range'))};}).catch(err=>({err:String(err)}));}
       await c.close();
+      { const bad=[]; const al=img&&img.al;
+        if(!al||al.cols!==2||al.diff>1||al.gap<8) bad.push('그림 두 단 '+JSON.stringify(al));
+        if(!pc||pc.cols!==2||pc.diff>1||pc.span>520) bad.push('PC 두 단 '+JSON.stringify(pc));
+        if(!pc||pc.range!=='block') bad.push('범위 줄 '+(pc&&pc.range));
+        ok(!bad.length, `v431 단지 표 실측 — 저장 그림 두 단 첫 줄 차이 ${al?al.diff:'?'}px · 설명 줄과 ${al?al.gap:'?'}px 띄움 · 1264 두 단(단지명~금액 ${pc?pc.span:'?'}px) · 범위 둘째 줄`, bad.join(', ')); }
       const bad=[];
       if(!a||a.hidden) bad.push('표 없음');
       else{
