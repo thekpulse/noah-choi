@@ -165,6 +165,11 @@ const EXTRAS=[
   ['.ct-view .ct-line[style*="#1F5BFF" i], .ct-view .tr-bridge[style*="#1F5BFF" i]', 'stroke:#3366FF!important', 'ct-view'],
   ['.ct-view .ct-med[style*="#1F5BFF" i], .ct-view .ct-sel[style*="#1F5BFF" i]', 'fill:#3366FF!important', 'ct-view'],
   ['.ct-view li[style*="--series-color:#5972AD" i] .ct-read-value b', 'color:#8EA3CF!important', 'ct-view'],
+  // v436 — 입력 화면 진행 막대(#entryProgress233, 4px). 일반 규칙은 밝은 면(#E1E5EB)을 「바탕보다 어둡게」 옮겨 #0B0F14가 됨 →
+  //   다크 바탕 #13171C와 대비 1.07(0% 상태에서는 막대가 안 보임). 밝은 모드는 바탕보다 짙은 회색(1.15)으로 보임.
+  //   → 트랙은 바탕보다 밝게 #23282F(1.21) · 채움은 #3366FF(트랙과 3.17 · 바탕과 3.84 — 그림 기준 3 이상, v427 차트 선과 같은 값).
+  ['#entryProgress233 .ep233-track', 'background:#23282F!important', 'entryProgress233'],
+  ['#entryProgress233 .ep233-track i', 'background:#3366FF!important', 'entryProgress233'],
 ];
 export function buildDark(html){
   const styles=[]; html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g,(all,attr,css)=>{ if(!attr.includes(`id="${DARK_ID}"`)) styles.push(css); return all; });
