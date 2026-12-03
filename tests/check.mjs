@@ -1365,6 +1365,23 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
     && !/#[0-9a-fA-F]{3,8}\b[^}]*\}\s*$/.test(c431.slice(c431.indexOf('.tb430-range')));
   ok(good, 'v431 단지 표 — 저장 그림 iPhone 글자 자동 확대 끔 · 금액 범위 둘째 줄 · 두 단 첫 줄 맞춤(flow-root) · PC 960px 이상 두 단(색 없음)');
 }
+// 119) v432 — 단지 표 처음 탭: 고르기 전에는 곳 수가 가장 많은 탭(같으면 60~85㎡) · 고른 뒤에는 그 탭 유지 — 60~85㎡ 고정 기본값 없음
+{
+  const j = ((html.match(/<script id="v430-reach-table">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const good = /var cur = null, picked = false, BUSY = false;/.test(j)
+    && /function autoTab\(T, now, chose\)\{\s*var best = \['m', 's', 'l'\]\.reduce\(function\(a, k\)\{ return count\(T\.byCls\[k\]\) > count\(T\.byCls\[a\]\) \? k : a; \}, 'm'\);/.test(j)
+    && /cur = autoTab\(T, cur, picked\);/.test(j) && /cur = t\.dataset\.tb430; picked = true; tr\('reach_table_tab'/.test(j)
+    && !/T\.byCls\.m\.length \? 'm'/.test(j) && /window\.__reach430 = \{ paint:paint, tableData:tableData, autoTab:autoTab \};/.test(j);
+  ok(good, 'v432 단지 표 처음 탭 — 고르기 전 곳 수 최다(동률 60~85㎡) · 고른 탭 유지 · 고른 탭이 비면 최다 탭');
+}
+// 120) v433 — 넓은 화면에서도 계산 전(탭 hidden)에는 탭을 숨김: v399 PC 탭 규칙의 display:flex!important보다 센 [hidden] 규칙
+{
+  const c433 = ((html.match(/<style id="v433-pc-nav-hidden">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+  const good = /^<style id="v433-pc-nav-hidden">\s*html:not\(#yk433\):not\(#yk433b\) body\.yk208 #v208Nav#v208Nav\[hidden\]\{display:none!important\}\s*<\/style>$/.test(c433)
+    && html.indexOf('<style id="v433-pc-nav-hidden">') > html.indexOf('<style id="v399-pc-nav">') && html.indexOf('<style id="v433-pc-nav-hidden">') < html.indexOf('<style id="v401-dark">')
+    && /nav\.hidden=!has;/.test(html);
+  ok(good, 'v433 넓은 화면 계산 전 탭 숨김 — [hidden] 규칙(아이디 4 + 속성)이 v399 display:flex!important보다 셈 · v399 뒤 · 다크 앞');
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2560,7 +2577,8 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
             if(fz>T1+0.01){if(Math.abs(fz-36)>0.01)out.push(lab+':'+key+':'+fz.toFixed(2));else seen.push(key);}}
           return {out,seen,tt};},[lab,T1]);
         const put=r=>{big.push(...r.out);r.seen.forEach(k=>at36.add(k));Object.assign(titles,r.tt);};
-        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready); put(await scan('첫'));
+        /* v433 — 첫 화면(#welcome232)은 처음에 hidden이고 스크립트가 엶 → 열리기 전에 재면 「첫:welcomeTitle232」가 빠져 가끔 실패(운영 v431에서도 재현) → 보일 때까지 기다림 */
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready); await q.waitForSelector('#welcomeTitle232',{state:'visible',timeout:5000}).catch(()=>{}); await q.waitForTimeout(150); put(await scan('첫'));
         await q.locator('#welcomeStart232').click(); await q.waitForTimeout(150); put(await scan('입력'));
         const lead1=await q.evaluate(()=>{const h=document.querySelector('#app[data-v208-tab="entry"] .funnel .cond-lead');if(!h)return 0;const r=document.createRange();r.selectNodeContents(h);return [...new Set([...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round(x.top)))].length;});
         await q.evaluate(()=>{S.sgg='11440';S.sido='서울특별시';S.group='seoul';S.houseStatus='none';renderAnswered();syncCta();}); await q.waitForTimeout(250);
@@ -3003,6 +3021,8 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           shownLi:w.querySelectorAll('.tb430-gu li').length,items:out,failedTxt:(w.querySelector('.reach328-issue')||{}).textContent||'',text:w.textContent,
           guroInTable:[...w.querySelectorAll('.tb430-gu h4')].some(h=>/구로구/.test(h.textContent)),save:!!document.getElementById('reach430Save')};});
       const a=await look();
+      const at=await q.evaluate(()=>{const f=window.__reach430&&window.__reach430.autoTab;if(!f)return null;const T=(s,m,l)=>({byCls:{s:s?[{total:s}]:[],m:m?[{total:m}]:[],l:l?[{total:l}]:[]}});
+        return [f(T(0,1,6),null,false),f(T(0,1,6),'m',false),f(T(3,3,3),null,false),f(T(5,2,0),null,false),f(T(0,1,6),'m',true),f(T(4,0,6),'m',true),f(T(0,0,0),'l',true),f(T(0,0,0),null,false)].join();});
       if(a&&!a.hidden){await q.locator('#reach430 [data-tb430="s"]').click(); await q.waitForTimeout(300);}
       const b=a&&!a.hidden?await look():null;
       const img=await q.evaluate(async()=>{await ensureHtml2canvas();const w=document.getElementById('reach430');if(!w)return {err:'표 없음'};
@@ -3017,6 +3037,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           const li=document.querySelector('#reach430 .tb430-gu li'),lr=li.getBoundingClientRect(),em=li.querySelector('em').getBoundingClientRect(),b=li.querySelector('b').getBoundingClientRect();
           return {cols:t.length,diff:Math.round(Math.max(...t)-Math.min(...t)),span:Math.round(b.right-em.left),liW:Math.round(lr.width),range:(e=>e?getComputedStyle(e).display:'없음')(document.querySelector('#reach430 .tb430-range'))};}).catch(err=>({err:String(err)}));}
       await c.close();
+      ok(at==='l,l,m,s,m,l,l,m', 'v432 단지 표 처음 탭 실측 — 고르기 전 최다 탭(1·6곳 → 85㎡ 초과 · 동률 → 60~85㎡) · 고른 탭 유지 · 고른 탭이 비면 최다 · 모두 비면 고른 탭 그대로', String(at));
       { const bad=[]; const al=img&&img.al;
         if(!al||al.cols!==2||al.diff>1||al.gap<8) bad.push('그림 두 단 '+JSON.stringify(al));
         if(!pc||pc.cols!==2||pc.diff>1||pc.span>520) bad.push('PC 두 단 '+JSON.stringify(pc));
@@ -3042,6 +3063,23 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       }
       if(e.length) bad.push('오류 '+e.join('|'));
       ok(!bad.length, `v430 25개 구 보기 단지 표 실측(합성 실거래) — 탭 3개(기본 60~85㎡) · ${a&&a.gus}개 구 · 구마다 3곳 이하 · 표에 든 ${a?a.items.length:0}줄 모두 그 구 예상 집값 95%~105% · 구로구 실패 따로 · 탭 눌러도 조회 0 · 다크에서도 그림 흰 바탕(760px)`, bad.join(', '));
+    }
+    // v433 — 계산 전 탭 실측: 1264 · 1025 첫 화면 · 입력 1단계에서 탭이 안 보임(전에는 보였는데 눌러도 아무 일 없음) · 결과 뒤 1264 탭은 머리줄 오른쪽 가로(56px) · 1000은 아래 막대
+    {
+      const res=[];
+      for(const w of [1264,1025,1000]){
+        const c=await browser.newContext({viewport:{width:w,height:800}});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/');
+        const vis=()=>q.evaluate(()=>{const n=document.getElementById('v208Nav');const r=n.getBoundingClientRect();return getComputedStyle(n).display==='none'||r.width===0?'숨김':Math.round(r.top)+'/'+Math.round(r.height);});
+        const a=await vis(); await q.locator('#welcomeStart232').click(); await q.waitForTimeout(300); const b=await vis();
+        await q.evaluate(()=>{Object.assign(S,{cash:50000,income:8000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0});showResult(false);}); await q.waitForTimeout(500);
+        const d=await vis(); res.push({w,a,b,d,e:e.length}); await c.close();
+      }
+      const bad=res.filter(r=>r.a!=='숨김'||r.b!=='숨김'||r.e||(r.w>1024?r.d!=='4/56':!(r.d!=='숨김'&&+r.d.split('/')[0]>600)));
+      ok(!bad.length, 'v433 계산 전 탭 실측 — 1264 · 1025 · 1000 첫 화면 · 입력 1단계 탭 숨김 · 결과 뒤 PC 머리줄 탭(위 4 · 높이 56) · 1000 아래 막대', JSON.stringify(res));
     }
     // v396 — 실거래 탭 고르기 단추 실측(320 · 390 · 1264 · 지도 보기 + 목록 보기): 고른 것 모두 rgb(36, 88, 255) · 700 / 안 고른 것 rgb(70, 82, 98) · 600 /
     //   글자 14(쪽 탭 「내 지역 | 서울 25개 구」만 16) / 붙은 단추 틀 둘 다 rgb(228, 232, 241) / 모서리 10 · 14 · 999 · 0 밖 없음 / 필터 흰 면 · 높이 = 정렬 줄 / 분포 접기 줄 14 · 600 · 먹색
