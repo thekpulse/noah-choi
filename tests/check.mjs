@@ -1409,11 +1409,11 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (!(at > html.indexOf('<script id="v430-reach-table">') && at > html.indexOf('ENGINE END') && at < html.indexOf('<style id="v401-dark">'))) bad.push('자리(v430 뒤 · 엔진 밖 · 다크 앞)');
   if (!/\.tb435-go\{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;/.test(c435) || !/\.tb435-go::after\{content:'';position:absolute;inset:0\}/.test(c435) || !/\.tb435-go:active\{filter:none;transform:none\}/.test(c435)) bad.push('단추 모양(물려받음 · 줄 전체 · :active filter 끔)');
   if (/#[0-9A-Fa-f]{3,6}/.test(c435.replace(/#2458FF/g, '')) || /\.5px/.test(c435)) bad.push('새 색 · 0.5px');
-  if (!/data-html2canvas-ignore', 'true'\);[\s\S]{0,80}지도에는 지도 가격 범위 안 그 단지의 가장 최근 거래가 나와요/.test(s435)) bad.push('안내 줄(그림 제외 · 범위 차이)');
-  if (!/window\.__yk357\.show\('mine'\)/.test(s435) || !/B\.enter\(code\)/.test(s435) || !/window\.__ykMap\.showKey\(key\)/.test(s435)) bad.push('길(내 지역 · 둘러보기 · showKey)');
+  if (!/data-html2canvas-ignore', 'true'\);[\s\S]{0,80}단지를 누르면 그 구 실거래 지도에서 그 거래를 보여 줘요\./.test(s435)) bad.push('안내 줄(그림 제외)');   // v439 — 시트가 누른 거래로 열려 「범위 차이」 문장을 뺌
+  if (!/window\.__yk357\.show\('mine'\)/.test(s435) || !/B\.enter\(code\)/.test(s435) || !/window\.__ykMap\.showKey\(key[,)]/.test(s435)) bad.push('길(내 지역 · 둘러보기 · showKey)');
   if (/fetch\(|apt-price|apt-reach|fetchOne|fetchDeals\(/.test(s435)) bad.push('직접 조회');
   if (!/tr\('reach_table_open', \{ tab:on \? on\.dataset\.tb430 : '' \}\)/.test(s435) || /tr\('reach_table_open'[^)]*(amount|code|name|price)/.test(s435)) bad.push('사용 로그(탭만)');
-  if (!/showKey: \(k\) => \{[\s\S]{0,400}if \(mode === 'map'\) paintMap\(placed\.length > 0\); else setMode\('map'\);/.test(html)) bad.push('showKey(이미 지도면 바로 다시 그림)');
+  if (!/showKey: \(k(, pick)?\) => \{[\s\S]{0,700}if \(mode === 'map'\) paintMap\(placed\.length > 0\); else setMode\('map'\);/.test(html)) bad.push('showKey(이미 지도면 바로 다시 그림)');   // v439 — showKey(k, pick)로 고른 거래를 받음(뜻 그대로)
   if (!/이 단지는 지금 고른 필터에 맞지 않아 지도에 없어요\./.test(html) || !/밖이라 지도에 없어요\./.test(html) || !/if \(pendingFocus\) \{ const k = pendingFocus; pendingFocus = null; focusKey\(k\); \}   \/\* v435/.test(html)) bad.push('지도에 없는 이유');
   ok(!bad.length, 'v435 25개 구 단지 표 — 단지 줄 누르면 그 구 실거래 지도에서 그 단지(둘러보기 · showKey · 직접 조회 없음 · 로그는 탭만) · 단추는 글자 그대로 물려받음(그림 모양 그대로) · 지도에 없으면 필터/범위/주소 이유', bad.join(', '));
 }
@@ -1434,10 +1434,22 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   const bad = [];
   if (!/function clearOverlays\(keepSheet\) \{[\s\S]{0,700}if \(!keepSheet\) closeSheet\(false\);/.test(html)) bad.push('clearOverlays');
   if (!/const openDeal = detail && !detail\.hidden && sheetBody && !sheetBody\.querySelector\('\.yk-area-fit'\) \?/.test(pm) || !/const keep = keepView && openDeal \?/.test(pm) || !/clearOverlays\(!!keep\);/.test(pm)) bad.push('지킬 시트 판정(화면 유지 · 단지 시트만)');
-  if (!/if \(keep && keptSheet === keep\) \{[\s\S]{0,400}\['amountMan', 'areaM2', 'y', 'm', 'd'\]\.every[\s\S]{0,200}if \(same\) \{ activeLabel = p\.button; p\.button\.classList\.add\('is-active'\); \} else closeSheet\(false\);/.test(pm)) bad.push('다시 잇기 · 닫기');
+  if (!/if \(keep && keptSheet === keep\) \{[\s\S]{0,400}\['amountMan', 'areaM2', 'y', 'm', 'd'\]\.every[\s\S]{0,600}if \(same( \|\| pinnedOk)?\) \{ activeLabel = p\.button; p\.button\.classList\.add\('is-active'\);[^}]*\} else closeSheet\(false\);/.test(pm)) bad.push('다시 잇기 · 닫기');   // v439 — 고른 거래로 연 시트(pinnedOk)도 다시 이음(같은 거래 · 닫기 규칙 그대로)
   if (!/if \(keep && keptSheet === keep\) \{ keptSheet = null; closeSheet\(false\); \}/.test(pm)) bad.push('그릴 거래 없음');
   if (/track\('deal_detail_open'/.test(pm)) bad.push('다시 이을 때 로그');
   ok(!bad.length, 'v437 지도 다시 그릴 때 단지 시트 지킴 — 화면 유지 그림에서만 · 같은 거래면 새 말풍선에 다시 잇기(로그 없음) · 빠졌거나 바뀌면 닫기 · 그릴 거래 없으면 닫기', bad.join(', '));
+}
+// 125) v439 — 25개 구 단지 표에서 누른 「그 거래」(금액 · 면적 · 거래일)로 지도 시트를 엶 · 못 찾으면 가장 최근 거래 + 사실 한 줄 · 고른 거래로 연 시트도 화면 유지 그림에서 지킴
+{
+  const s435 = ((html.match(/<script id="v435-table-open">[\s\S]*?<\/script>/) || [])[0] || '');
+  const bad = [];
+  if (!/b\.dataset\.amt = L\.amountMan; b\.dataset\.area = L\.areaM2; b\.dataset\.ymd = \[L\.y, L\.m, L\.d\]\.join\('-'\);/.test(s435) || !/window\.__ykMap\.showKey\(key, \{ amountMan:Number\(b\.dataset\.amt\), areaM2:Number\(b\.dataset\.area\), y:ymd\[0\], m:ymd\[1\], d:ymd\[2\] \}\)/.test(s435)) bad.push('표 → 고른 거래');
+  if (!/showKey: \(k, pick\) => \{ if \(!k\) return; pendingFocus = k; focusPick = pick \? Object\.assign\(\{ key: k \}, pick\) : null;/.test(html)) bad.push('showKey(pick)');
+  if (!/function sameDeal\(a, b\) \{ return !!\(a && b\) && Number\(a\.amountMan\) === Number\(b\.amountMan\) && Math\.abs\(Number\(a\.areaM2\) - Number\(b\.areaM2\)\) < 0\.05 && \['y', 'm', 'd'\]\.every/.test(html)) bad.push('같은 거래 판정');
+  if (!/const pick = focusPick && focusPick\.key === key \? focusPick : null; focusPick = null;\s*const chosen = pick \? mapPool\(\)\.find\(\(x\) => dealSameKey\(x\) === key && sameDeal\(x, pick\)\) : null;/.test(html) || !/showDetail\(chosen \|\| p\.deal, p\.button\);/.test(html)) bad.push('focusKey 고른 거래');
+  if (!/if \(pick && !chosen && miss\) \{ miss\.textContent = '누른 거래를 이 구 최근 거래에서 찾지 못해 이 단지의 가장 최근 거래를 보여 줘요\.';/.test(html)) bad.push('못 찾음 한 줄');
+  if (!/const pinnedOk = !!\(p && keep\.pinned && mapPool\(\)\.some\(\(x\) => dealSameKey\(x\) === keep\.key && sameDeal\(x, keep\.deal\)\)\);/.test(html) || !/sheetDeal = null; sheetPinned = false;   \/\* v439 \*\//.test(html)) bad.push('시트 지키기(고른 거래)');
+  ok(!bad.length, 'v439 표에서 누른 그 거래로 시트 — 표 줄 거래(금액 · 면적 · 거래일)를 showKey로 넘김 · 같은 거래 찾아 시트 · 못 찾으면 가장 최근 거래 + 사실 한 줄 · 고른 거래 시트도 다시 그릴 때 지킴', bad.join(', '));
 }
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
@@ -1894,6 +1906,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       ok(s5.sgg==='11200' && s5.cmp==='11140' && s5.btn==='2개 지역 선택 완료' && s5.top===s0.top, 'v330 기준 해제 → 먼저 고른 비교가 기준');
       if(process.env.YK_AXE_PATH){
         await page.addScriptTag({path:process.env.YK_AXE_PATH});
+        await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'),null,{timeout:5000}).catch(()=>{}); // v438 — 애니메이션이 멈춘 뒤 잼
         const v=await page.evaluate(async()=> (await axe.run(document.getElementById('qSheet'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
         ok(!v.length,'v330 지역 시트 접근성(3곳 고른 상태)',JSON.stringify(v));
       }
@@ -1929,6 +1942,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       ok(a.stage===1 && a.next && a.nextDis && !a.cta && !a.cash && a.region, 'v353 1단계 — 지역·주택만 · 「다음」은 둘 다 고르기 전 꺼짐 · 계산하기 숨김', JSON.stringify(a));
       if(process.env.YK_AXE_PATH){
         if(!(await page.evaluate(()=>typeof axe!=='undefined'))) await page.addScriptTag({path:process.env.YK_AXE_PATH});
+        await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'),null,{timeout:5000}).catch(()=>{}); // v438 — 애니메이션이 멈춘 뒤 잼
         const v=await page.evaluate(async()=> (await axe.run(document.getElementById('funnel'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
         ok(!v.length,'v353 1단계 입력 화면 접근성',JSON.stringify(v));
       }
@@ -1951,6 +1965,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       const f=await st();
       ok(!f.sheet && f.focus==='ctaBtn' && await page.evaluate(()=>!document.getElementById('ctaBtn').disabled && document.getElementById('result').hidden), 'v353 기존 대출 없음 → 계산하기 버튼으로(계산은 누를 때만)', JSON.stringify(f));
       if(process.env.YK_AXE_PATH){
+        await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'),null,{timeout:5000}).catch(()=>{}); // v438 — 애니메이션이 멈춘 뒤 잼
         const v=await page.evaluate(async()=> (await axe.run(document.getElementById('funnel'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
         ok(!v.length,'v353 2단계 입력 화면 접근성',JSON.stringify(v));
       }
@@ -2282,6 +2297,9 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         for(const tab of ['home','map','compare','conditions']){
           await page.evaluate(t=>window.yk208Navigate(t),tab);
           await page.waitForTimeout(250); // 120ms 버튼 색상 전환 완료 후 실제 정지 상태 검사
+          // v438 — 화면 등장(v232-reveal 180ms · 투명도 0→1)이 기계 부하로 250ms를 넘기면 반투명 글자를 재서 color-contrast가 갈렸음(v436 · v437 실행에서 1264 compare).
+          //   돌고 있는 애니메이션이 없을 때까지 기다린 뒤 잼(최대 5초 — 넘기면 그대로 재서 실패가 드러나게). 기준 · 규칙은 그대로.
+          await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'),null,{timeout:5000}).catch(()=>{});
           const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
           ok(!violations.length,`v321 ${width}px ${tab} 접근성`,JSON.stringify(violations));
         }
@@ -3219,7 +3237,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           const b=w.querySelector('button.tb435-go'),em=b&&b.parentElement,cs=b&&getComputedStyle(b),ce=em&&getComputedStyle(em);
           return {li,go,same:!!(cs&&cs.color===ce.color&&cs.fontSize===ce.fontSize&&cs.fontWeight===ce.fontWeight&&cs.backgroundColor==='rgba(0, 0, 0, 0)'&&cs.borderTopWidth==='0px'),hint:!!w.querySelector('.tb435-hint[data-html2canvas-ignore]')};});
         if(mode==='filter') await q.evaluate(()=>{DEAL.onlyNew=true;DEAL.newYears=1;});
-        const pick=await q.evaluate(mode=>{const b=[...document.querySelectorAll('#reach430 button.tb435-go')].find(x=>mode==='mine'?x.dataset.code==='11590':x.dataset.code!=='11590');if(!b)return null;b.scrollIntoView({block:'center'});return {code:b.dataset.code,name:b.dataset.name};},mode);
+        const pick=await q.evaluate(mode=>{const b=[...document.querySelectorAll('#reach430 button.tb435-go')].find(x=>mode==='mine'?x.dataset.code==='11590':x.dataset.code!=='11590');if(!b)return null;const rp=(b.closest('li').querySelector('b')||{}).textContent||'';if(mode==='nomatch')b.dataset.amt='1';b.scrollIntoView({block:'center'});return {code:b.dataset.code,name:b.dataset.name,rowPrice:rp};},mode);
         let after=null,up='',p0=price,r0=reach;
         if(pick){ await q.evaluate(()=>{window.__up435='';document.addEventListener('click',ev=>{window.__up435=window.__up435||(ev.target.tagName+'.'+ev.target.className);},true);});
           const box=await q.locator(`#reach430 button.tb435-go[data-code="${pick.code}"][data-name="${pick.name}"]`).first().locator('xpath=ancestor::li[1]').boundingBox();
@@ -3228,15 +3246,23 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           up=await q.evaluate(()=>window.__up435);
           after=await q.evaluate(()=>{const d=document.getElementById('dealMapDetail'),m=document.getElementById('dealMapMiss');
             return {browse:window.YK_BROWSE,seg:document.getElementById('viewDeals').dataset.seg357Mode,map:document.getElementById('dealMapTab').getAttribute('aria-selected'),panel:!document.getElementById('dealMapPanel').hidden,
-              sheet:d&&!d.hidden?d.textContent.trim().slice(0,30):'',miss:m&&!m.hidden?m.textContent:''};}); }
-        await c.close(); return {look,pick,after,up,calls:price-p0,reach:reach-r0,e};
+              sheet:d&&!d.hidden?d.textContent.trim().slice(0,30):'',price:d&&!d.hidden&&d.querySelector('.yk-pick strong')?d.querySelector('.yk-pick strong').textContent:'',miss:m&&!m.hidden?m.textContent:''};});
+          after.calls=price-p0;   /* v439 — 조회 수는 아래 「다시 그려도 그대로」(주변 지역 불러오기) 전에 셈 */
+          if(mode==='other') after.keep=await q.evaluate(async()=>{const c=window.__fakeMap.center;await window.__ykMapExplore({s:c.lat()-0.05,w:c.lng()-0.06,n:c.lat()+0.05,e:c.lng()+0.06});await new Promise(r=>setTimeout(r,1200));const d=document.getElementById('dealMapDetail');return {extra:(DEAL.mapExtra||[]).length,price:!d.hidden&&d.querySelector('.yk-pick strong')?d.querySelector('.yk-pick strong').textContent:''};}); }
+        await c.close(); return {look,pick,after,up,calls:after&&after.calls!=null?after.calls:price-p0,reach:reach-r0,e};
       };
-      const A=await run435('other'), M=await run435('mine'), F=await run435('filter');
+      const A=await run435('other'), M=await run435('mine'), F=await run435('filter'), N=await run435('nomatch');
       const g435=A.look.li>0&&A.look.go===A.look.li&&A.look.same&&A.look.hint&&A.pick&&/^BUTTON\.tb435-go/.test(A.up)
         &&A.after&&A.after.browse===A.pick.code&&A.after.seg==='mine'&&A.after.map==='true'&&A.after.panel&&A.after.sheet.indexOf(A.pick.name)===0&&!A.after.miss&&A.calls===3&&A.reach===0
         &&M.pick&&M.after&&M.after.browse==null&&M.after.seg==='mine'&&M.after.sheet.indexOf(M.pick.name)===0&&M.calls===0
         &&F.pick&&F.after&&F.after.miss==='이 단지는 지금 고른 필터에 맞지 않아 지도에 없어요.'&&!F.after.sheet
         &&!A.e.length&&!M.e.length&&!F.e.length;
+      // v439 — 누른 줄의 금액 = 시트 금액(다른 구 · 내 구) · 주변 지역을 불러와 다시 그려도 그 거래 시트 그대로 · 못 찾으면(금액을 일부러 틀림) 가장 최근 거래 + 사실 한 줄  (v438: 시트는 그 단지 가장 최근 거래라 금액이 다름)
+      const sp=t=>String(t||'').replace(/\s/g,'');   // 표 금액은 줄바꿈 없는 공백(NBSP)으로 띄움 → 공백을 빼고 비교
+      const g439=A.after&&A.pick.rowPrice&&sp(A.after.price)===sp(A.pick.rowPrice)&&A.after.keep&&A.after.keep.extra>0&&sp(A.after.keep.price)===sp(A.pick.rowPrice)
+        &&M.after&&sp(M.after.price)===sp(M.pick.rowPrice)
+        &&N.after&&N.after.price&&N.after.miss==='누른 거래를 이 구 최근 거래에서 찾지 못해 이 단지의 가장 최근 거래를 보여 줘요.'&&N.after.sheet.indexOf(N.pick.name)===0&&!N.e.length;
+      ok(g439, `v439 표에서 누른 그 거래로 시트 실측(합성 실거래 · 가짜 지도) — 줄 ${A.pick&&A.pick.rowPrice} = 시트 ${A.after&&A.after.price} · 다시 그려도 그대로 · 내 구 같음 · 못 찾으면 가장 최근 거래 + 한 줄`, JSON.stringify({Ae:A.e,Me:M.e,Ne:N.e,A:A.after,Ap:A.pick,M:M.after,Mp:M.pick,N:N.after}).slice(0,1800));
       ok(g435, `v435 25개 구 단지 표 실측(합성 실거래 · 가짜 지도) — 줄 ${A.look.li}개 모두 단추 · 줄 오른쪽을 눌러도 단추 · 다른 구: 둘러보기 · 조회 ${A.calls}번 · 그 단지 시트 · 내 구: 조회 ${M.calls}번 · 시트 · 필터로 빠지면 이유 한 줄 · 단추 글자 = 원래 글자`, JSON.stringify({A,M,F}).slice(0,1800));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색

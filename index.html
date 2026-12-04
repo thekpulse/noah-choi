@@ -8601,6 +8601,8 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
   let focusArea = null, pendingGroup = null, focusRetry = null;
   /* v437 — 화면을 유지해 다시 그릴 때(주변 지역 · 목록 변화) 열려 있던 단지 시트를 닫지 않고 지킴: 다시 그린 뒤 같은 거래면 새 말풍선에 다시 잇고, 빠졌거나 바뀌었으면 닫음 */
   let keptSheet = null;
+  /* v439 — 바깥(25개 구 단지 표)에서 고른 「그 거래」: focusPick = { key, amountMan, areaM2, y, m, d } · sheetDeal = 지금 시트에 띄운 거래 · sheetPinned = 고른 거래로 연 시트 */
+  let focusPick = null, sheetDeal = null, sheetPinned = false;
 
   function compactPrice(man) {
     const amount = Number(man) || 0;
@@ -8861,6 +8863,7 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
     } catch (e) { map.panTo(position); }
   }
   function closeSheet(returnFocus) {
+    sheetDeal = null; sheetPinned = false;   /* v439 */
     if (!detail) return;
     const back = activeLabel;
     if (!detail.hidden && returnFocus && back && back.isConnected) back.focus({ preventScroll: true });
@@ -8884,6 +8887,7 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
     return ul;
   }
   function showDetail(deal, button) {
+    sheetDeal = deal; sheetPinned = false;   /* v439 — 시트에 띄운 거래(고른 거래로 열면 focusKey가 sheetPinned를 켬) */
     if (activeLabel && activeLabel !== button) activeLabel.classList.remove('is-active');
     activeLabel = button;
     button.classList.add('is-active');
@@ -8932,6 +8936,7 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
     revealSheetHeading();
   }
   function showAreaSheet(group) {
+    sheetDeal = null; sheetPinned = false;   /* v439 */
     const h = sheetShell(group.name);
     const pick = document.createElement('div'); pick.className = 'yk-pick';
     const price = document.createElement('strong'); price.textContent = '거래가 중앙값 ' + fullPrice(group.price);
@@ -9058,8 +9063,8 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
     const keepFloor = keepView ? { floor, pendingFloor } : null;   /* v426 — 화면을 유지해 다시 그릴 때는 「내려가던 단계」(구 → 동 → 단지)도 유지 */
     /* v437 — 지금 열린 시트가 단지 시트면(동네 시세 시트 · 처음 범위로 맞추는 그림은 제외) 그 거래를 기억해 두고 시트는 열어 둠.
        앞 그림이 다시 잇기 전에 새 그림이 오면(activeLabel 없음) 기억해 둔 거래(keptSheet)를 이어받음. */
-    const openDeal = detail && !detail.hidden && sheetBody && !sheetBody.querySelector('.yk-area-fit') ? ((activeLabel && activeLabel.__ykDeal) || (keptSheet && keptSheet.deal)) : null;
-    const keep = keepView && openDeal ? { key: dealSameKey(openDeal), deal: openDeal } : null;
+    const openDeal = detail && !detail.hidden && sheetBody && !sheetBody.querySelector('.yk-area-fit') ? (sheetDeal || (activeLabel && activeLabel.__ykDeal) || (keptSheet && keptSheet.deal)) : null;
+    const keep = keepView && openDeal ? { key: dealSameKey(openDeal), deal: openDeal, pinned: keptSheet ? keptSheet.pinned : sheetPinned } : null;   /* v439 — 시트에 띄운 거래 기준 · 고른 거래로 연 시트인지 */
     keptSheet = keep;
     clearOverlays(!!keep);
     if (keepFloor) { floor = keepFloor.floor; pendingFloor = keepFloor.pendingFloor; }   /* 오너 아이폰 2026-12-01: 구를 눌러 동으로 내려가던 중 주변 지역을 불러와 다시 그리면 같은 확대에서 구로 돌아감 */
@@ -9101,7 +9106,9 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
       keptSheet = null;
       const p = placed.find((x) => dealSameKey(x.deal) === keep.key);
       const same = p && ['amountMan', 'areaM2', 'y', 'm', 'd'].every((k) => String(p.deal[k]) === String(keep.deal[k]));
-      if (detail && !detail.hidden) { if (same) { activeLabel = p.button; p.button.classList.add('is-active'); } else closeSheet(false); }
+      /* v439 — 고른 거래로 연 시트는 말풍선 거래와 달라도, 그 단지 말풍선이 있고 그 거래가 아직 받은 거래에 있으면 지킴 */
+      const pinnedOk = !!(p && keep.pinned && mapPool().some((x) => dealSameKey(x) === keep.key && sameDeal(x, keep.deal)));
+      if (detail && !detail.hidden) { if (same || pinnedOk) { activeLabel = p.button; p.button.classList.add('is-active'); sheetDeal = keep.deal; sheetPinned = keep.pinned; } else closeSheet(false); }
     }
     if (keepView) { /* v119 ③ — 사용자가 옮긴 화면을 그대로 둠 */ }
     else if (positions.length > 1) { if (typeof exploreArmNow === 'function') exploreArmNow(); map.fitBounds(positions, { top:52, right:52, bottom:52, left:52 }); }
@@ -9343,6 +9350,8 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
   }
 
   /* v110 A — 목록 거래 상세 「지도에서 보기」 → 지도로 바꾸고 그 단지에 맞춰 시트를 엶. 못 찾은 단지면 지도 밑 한 줄. */
+  /* v439 — 같은 거래인가: 금액 · 면적(0.05㎡ 안) · 거래일 */
+  function sameDeal(a, b) { return !!(a && b) && Number(a.amountMan) === Number(b.amountMan) && Math.abs(Number(a.areaM2) - Number(b.areaM2)) < 0.05 && ['y', 'm', 'd'].every((k) => Number(a[k]) === Number(b[k])); }
   function focusKey(key) {
     const p = placed.find((q) => dealSameKey(q.deal) === key);
     if (!p) {
@@ -9359,13 +9368,19 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
           : !own.some(pass) ? '이 단지는 지금 고른 필터에 맞지 않아 지도에 없어요.'
           : `이 단지는 지도 가격 범위(예상 집값 ±${mapRange}%) 밖이라 지도에 없어요.`;
       }
+      focusPick = null;   /* v439 */
       if (miss) { miss.textContent = why; miss.hidden = false; } return;
     }
     focusRetry = null;
+    /* v439 — 고른 거래가 있으면 그 단지 거래 가운데 같은 거래(금액 · 면적 · 거래일)로 시트를 엶. 못 찾으면 가장 최근 거래로 열고 지도 밑에 사실 한 줄. */
+    const pick = focusPick && focusPick.key === key ? focusPick : null; focusPick = null;
+    const chosen = pick ? mapPool().find((x) => dealSameKey(x) === key && sameDeal(x, pick)) : null;
     setLayer('deal');
     map.setCenter(p.position); map.setZoom(Math.max(map.getZoom ? map.getZoom() : 0, 17));
     pendingFloor = 'deal'; renderLevel();
-    showDetail(p.deal, p.button); sheetPan(p.position);   /* v124 */
+    showDetail(chosen || p.deal, p.button); sheetPan(p.position);   /* v124 */
+    sheetPinned = !!chosen;   /* v439 */
+    if (pick && !chosen && miss) { miss.textContent = '누른 거래를 이 구 최근 거래에서 찾지 못해 이 단지의 가장 최근 거래를 보여 줘요.'; miss.hidden = false; }
   }
   function setMode(next) {
     mode = next === 'map' ? 'map' : 'list';
@@ -9429,7 +9444,8 @@ window.addEventListener('hashchange', () => { if(/^#r=\d{5}&/.test(location.hash
 
   window.__ykMap = { setRange, range: () => mapRange, isReady: () => sdkReady && !window.__ykMapFailed, coordinate: dealCoordinate, declutter, renderLevel, level: () => levelNow, bigMap: () => map, setLayer, layer: () => layer, focusKey,
     /* v435 — 바깥(25개 구 단지 표)에서 「이 단지를 지도에서」: 목록 「지도에서 보기」와 같은 길(범위 ±20% 이상 · 지도 보기로 바꾼 뒤 그 단지 시트) */
-    showKey: (k) => { if (!k) return; pendingFocus = k; if (mapRange < 20) setRange(20, false);
+    showKey: (k, pick) => { if (!k) return; pendingFocus = k; focusPick = pick ? Object.assign({ key: k }, pick) : null;   /* v439 — 고른 거래(금액 · 면적 · 거래일) */
+      if (mapRange < 20) setRange(20, false);
       /* 이미 지도 보기면 setMode 의 한 박자 늦은 다시 그리기(requestAnimationFrame)가, 먼저 끝난 그림이 연 시트를 닫음 → 지금 바로 다시 그려 그 그림이 시트를 엶 */
       if (mode === 'map') paintMap(placed.length > 0); else setMode('map'); } };
   window.navermap_authFailure = function () {
@@ -18051,6 +18067,8 @@ html body.yk208 #app #reach328 .tb430-gu .tb435-go:focus-visible::after{outline:
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'tb435-go'; b.textContent = x.name;
         b.dataset.code = g.code; b.dataset.name = x.name; b.dataset.dong = x.dong || '';
+        var L = x.last || {};   /* v439 — 이 줄의 거래(표에 적힌 금액 · 면적 · 거래일) */
+        b.dataset.amt = L.amountMan; b.dataset.area = L.areaM2; b.dataset.ymd = [L.y, L.m, L.d].join('-');
         b.setAttribute('aria-label', x.name + ', ' + g.name + ' 실거래 지도에서 보기');
         em.textContent = ''; em.appendChild(b); li.classList.add('is-go435');
       });
@@ -18058,7 +18076,7 @@ html body.yk208 #app #reach328 .tb430-gu .tb435-go:focus-visible::after{outline:
     var key = wrap.querySelector('.tb430-key');
     if(gs.length && key && !wrap.querySelector('.tb435-hint')){
       var p = document.createElement('p'); p.className = 'tb430-more tb435-hint'; p.setAttribute('data-html2canvas-ignore', 'true');
-      p.textContent = '단지를 누르면 그 구 실거래 지도에서 그 단지를 보여 줘요. 지도에는 지도 가격 범위 안 그 단지의 가장 최근 거래가 나와요.';   /* 표(±5% · 면적 탭)와 지도(±20% · 면적 구분 없음)는 범위가 달라 금액이 다를 수 있음 */
+      p.textContent = '단지를 누르면 그 구 실거래 지도에서 그 거래를 보여 줘요.';   /* v439 — 시트는 누른 줄의 거래(금액 · 면적 · 거래일)로 엶. 못 찾으면 지도 밑에 사실 한 줄 */
       key.parentNode.insertBefore(p, key.nextSibling);
     }
   }
@@ -18105,7 +18123,8 @@ html body.yk208 #app #reach328 .tb430-gu .tb435-go:focus-visible::after{outline:
       if(!ok || my !== seq) return;
       return waitMap().then(function(ready){
         if(!ready || my !== seq) return;
-        window.__ykMap.showKey(key);
+        var ymd = String(b.dataset.ymd || '').split('-').map(Number);
+        window.__ykMap.showKey(key, { amountMan:Number(b.dataset.amt), areaM2:Number(b.dataset.area), y:ymd[0], m:ymd[1], d:ymd[2] });   /* v439 — 누른 그 거래로 시트 */
         /* 지도 칸을 머리줄(.appbar · sticky) 바로 아래로 — 휴대폰은 시트가 아래 65%를 덮고 지도가 그 위에 남음(sheetPan) */
         var panel = document.getElementById('dealMapPanel'), head = document.querySelector('.appbar');
         if(panel){ var off = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
