@@ -1451,6 +1451,30 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (!/const pinnedOk = !!\(p && keep\.pinned && mapPool\(\)\.some\(\(x\) => dealSameKey\(x\) === keep\.key && sameDeal\(x, keep\.deal\)\)\);/.test(html) || !/sheetDeal = null; sheetPinned = false;   \/\* v439 \*\//.test(html)) bad.push('시트 지키기(고른 거래)');
   ok(!bad.length, 'v439 표에서 누른 그 거래로 시트 — 표 줄 거래(금액 · 면적 · 거래일)를 showKey로 넘김 · 같은 거래 찾아 시트 · 못 찾으면 가장 최근 거래 + 사실 한 줄 · 고른 거래 시트도 다시 그릴 때 지킴', bad.join(', '));
 }
+// 126) v440 — 「내 조건」 파란 카드: 보이는 비교함 줄이 하나도 없으면(v416이 「그대로」를 숨김 · 비교함 빔) 목록 칸(구분선 · 여백)도 숨김 · 다크 앞 · 새 색 없음
+{
+  const blk = (html.match(/<style id="v440-cp-empty">[\s\S]*?<\/style>/) || [''])[0], body = blk.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!/html:not\(#yk416\):not\(#yk416b\) body\.yk208 #app#app #condPreview \.cp-cmp:not\(:has\(>li:not\(\.cp-same416\)\)\)\{display:none!important\}/.test(body)) bad.push('규칙');
+  if (/#[0-9A-Fa-f]{3,6}\b|rgba?\(/.test(body.replace(/#yk416b?|#app/g, ''))) bad.push('색');
+  const at = html.indexOf('<style id="v440-cp-empty">');
+  if (!(at > html.indexOf('<script id="v416-tidy">') && at < html.indexOf('<style id="v401-dark">'))) bad.push('자리(v416 뒤 · 다크 앞)');
+  if (!/d\.classList\.toggle\('cp-same416', !!same\);/.test(html)) bad.push('v416 숨김 그대로');
+  ok(!bad.length, 'v440 내 조건 카드 — 보이는 비교함 줄이 없으면 목록 칸(구분선 · 여백)도 숨김 · v416 뒤 · 다크 앞 · 새 색 없음', bad.join(', '));
+}
+// 127) v441 — 다른 구를 둘러보는 중이면 지도 칸 맨 위 한 줄(「○○구 둘러보는 중 · △△구로 돌아가기」) · 돌아가기는 둘러보기 머리 단추를 그대로 누름 · 조회 · 기록 없음 · 다크 앞
+{
+  const st = ((html.match(/<style id="v441-browse-line">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sc = ((html.match(/<script id="v441-browse-line">[\s\S]*?<\/script>/) || [])[0] || '');
+  const bad = [];
+  const at = html.indexOf('<script id="v441-browse-line">');
+  if (!(at > html.indexOf("bar.id = 'browse345'") && at < html.indexOf('<style id="v401-dark">'))) bad.push('자리(v345 뒤 · 다크 앞)');
+  if (!/panel\.insertBefore\(line, panel\.firstChild\);/.test(sc) || !/var on = !bar\.hidden && !!window\.YK_BROWSE && !!head && !!back;/.test(sc)) bad.push('지도 칸 맨 위 · 둘러볼 때만');
+  if (!/btn\.addEventListener\('click', function\(\)\{ var x = bar\.querySelector\('\.b345-back'\); if\(x\) x\.click\(\); \}\);/.test(sc)) bad.push('돌아가기 = 머리 단추');
+  if (/fetch\(|apt-price|apt-reach|track\(|localStorage/.test(sc)) bad.push('조회 · 기록');
+  if (!/\.b441-line\{display:flex;[^}]*background:#EEF3FF;color:#192332\}/.test(st) || !/\.b441-line button\{flex:none;min-height:44px;/.test(st) || /\.5px/.test(st)) bad.push('모양(머리와 같은 색 · 누름 44px)');
+  ok(!bad.length, 'v441 둘러보기 한 줄 — 지도 칸 맨 위 · 둘러볼 때만 · 돌아가기는 머리 단추 그대로 · 조회 · 기록 없음 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3248,10 +3272,12 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
             return {browse:window.YK_BROWSE,seg:document.getElementById('viewDeals').dataset.seg357Mode,map:document.getElementById('dealMapTab').getAttribute('aria-selected'),panel:!document.getElementById('dealMapPanel').hidden,
               sheet:d&&!d.hidden?d.textContent.trim().slice(0,30):'',price:d&&!d.hidden&&d.querySelector('.yk-pick strong')?d.querySelector('.yk-pick strong').textContent:'',miss:m&&!m.hidden?m.textContent:''};});
           after.calls=price-p0;   /* v439 — 조회 수는 아래 「다시 그려도 그대로」(주변 지역 불러오기) 전에 셈 */
+          after.line=await q.evaluate(()=>{const l=document.getElementById('browseLine441');if(!l)return null;const r=l.getBoundingClientRect();return {hidden:l.hidden,text:l.textContent,top:Math.round(r.top),bottom:Math.round(r.bottom),vh:innerHeight};});   /* v441 */
+          if(mode==='back'&&await q.locator('#browseLine441 button').count()){await q.locator('#browseLine441 button').click();await q.waitForTimeout(1200);after.back=await q.evaluate(()=>({browse:window.YK_BROWSE,line:document.getElementById('browseLine441').hidden,bar:document.getElementById('browse345').hidden}));}
           if(mode==='other') after.keep=await q.evaluate(async()=>{const c=window.__fakeMap.center;await window.__ykMapExplore({s:c.lat()-0.05,w:c.lng()-0.06,n:c.lat()+0.05,e:c.lng()+0.06});await new Promise(r=>setTimeout(r,1200));const d=document.getElementById('dealMapDetail');return {extra:(DEAL.mapExtra||[]).length,price:!d.hidden&&d.querySelector('.yk-pick strong')?d.querySelector('.yk-pick strong').textContent:''};}); }
         await c.close(); return {look,pick,after,up,calls:after&&after.calls!=null?after.calls:price-p0,reach:reach-r0,e};
       };
-      const A=await run435('other'), M=await run435('mine'), F=await run435('filter'), N=await run435('nomatch');
+      const A=await run435('other'), M=await run435('mine'), F=await run435('filter'), N=await run435('nomatch'), B=await run435('back');
       const g435=A.look.li>0&&A.look.go===A.look.li&&A.look.same&&A.look.hint&&A.pick&&/^BUTTON\.tb435-go/.test(A.up)
         &&A.after&&A.after.browse===A.pick.code&&A.after.seg==='mine'&&A.after.map==='true'&&A.after.panel&&A.after.sheet.indexOf(A.pick.name)===0&&!A.after.miss&&A.calls===3&&A.reach===0
         &&M.pick&&M.after&&M.after.browse==null&&M.after.seg==='mine'&&M.after.sheet.indexOf(M.pick.name)===0&&M.calls===0
@@ -3262,6 +3288,10 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       const g439=A.after&&A.pick.rowPrice&&sp(A.after.price)===sp(A.pick.rowPrice)&&A.after.keep&&A.after.keep.extra>0&&sp(A.after.keep.price)===sp(A.pick.rowPrice)
         &&M.after&&sp(M.after.price)===sp(M.pick.rowPrice)
         &&N.after&&N.after.price&&N.after.miss==='누른 거래를 이 구 최근 거래에서 찾지 못해 이 단지의 가장 최근 거래를 보여 줘요.'&&N.after.sheet.indexOf(N.pick.name)===0&&!N.e.length;
+      // v441 — 다른 구 단지를 누른 뒤 지도 칸 맨 위 한 줄이 화면 안에 보임(「○○구 둘러보는 중」 · 「…로 돌아가기」) · 내 구는 한 줄 없음 · 한 줄의 「돌아가기」를 누르면 둘러보기 끝(머리 · 한 줄 숨김)
+      const g441=A.after&&A.after.line&&!A.after.line.hidden&&A.after.line.top>=0&&A.after.line.bottom<=A.after.line.vh&&A.after.line.text.indexOf(' 둘러보는 중')>0&&/로 돌아가기$/.test(A.after.line.text)
+        &&M.after&&M.after.line&&M.after.line.hidden&&B.after&&B.after.back&&B.after.back.browse==null&&B.after.back.line&&B.after.back.bar&&!B.e.length;
+      ok(g441, `v441 둘러보기 한 줄 실측(합성 실거래 · 가짜 지도 390) — 다른 구 단지를 누른 뒤 「${A.after&&A.after.line&&A.after.line.text}」 화면 안(${A.after&&A.after.line&&A.after.line.top}px) · 내 구는 없음 · 돌아가기 누르면 둘러보기 끝`, JSON.stringify({A:A.after&&A.after.line,M:M.after&&M.after.line,B:B.after&&B.after.back,Be:B.e}));
       ok(g439, `v439 표에서 누른 그 거래로 시트 실측(합성 실거래 · 가짜 지도) — 줄 ${A.pick&&A.pick.rowPrice} = 시트 ${A.after&&A.after.price} · 다시 그려도 그대로 · 내 구 같음 · 못 찾으면 가장 최근 거래 + 한 줄`, JSON.stringify({Ae:A.e,Me:M.e,Ne:N.e,A:A.after,Ap:A.pick,M:M.after,Mp:M.pick,N:N.after}).slice(0,1800));
       ok(g435, `v435 25개 구 단지 표 실측(합성 실거래 · 가짜 지도) — 줄 ${A.look.li}개 모두 단추 · 줄 오른쪽을 눌러도 단추 · 다른 구: 둘러보기 · 조회 ${A.calls}번 · 그 단지 시트 · 내 구: 조회 ${M.calls}번 · 시트 · 필터로 빠지면 이유 한 줄 · 단추 글자 = 원래 글자`, JSON.stringify({A,M,F}).slice(0,1800));
     }
@@ -3312,6 +3342,29 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await c.close();
       const g=r&&!r.err&&r.s0==='검증단지1'&&r.a0==='검증단지1'&&r.extra>0&&r.s1==='검증단지1'&&r.a1==='검증단지1'&&r.s2==='검증단지1'&&r.a2==='검증단지1'&&r.s3===''&&r.s4a==='검증단지1'&&r.s4===''&&!e.length;
       ok(g, `v437 지도 단지 시트 지키기 실측 — 주변 지역(${r&&r.extra}건) 불러와 다시 그려도 시트 · 고른 말풍선 그대로 · 필터 바뀌어도 남으면 그대로 · 빠지면 닫힘 · ±%면 닫힘`, JSON.stringify({r,e}));
+    }
+    // v440 — 「내 조건」 파란 카드 실측(390 · 1264 밝음 · 390 다크): 비교함 3곳 · 바뀐 게 없을 때 목록 칸(구분선)이 안 보이고 값 아래 여백 24px 이하 /
+    //   현금을 바꾸면 「지난 계산 ○○보다 −」 · 비교함 줄 · 구분선이 보임 / 비교함이 비면 목록 칸 없음  (v439: 바뀐 게 없을 때 줄 0개인 목록 칸 · 구분선 · 값 아래 43px)
+    {
+      const res=[];
+      for(const [w,scheme,items] of [[390,'light',3],[1264,'light',3],[390,'dark',3],[390,'light',0]]){
+        const c=await browser.newContext({viewport:{width:w,height:844},isMobile:w<960,hasTouch:w<960,colorScheme:scheme});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(n=>{const mk=(nm,a,l)=>({k:nm+'|검증동|'+l,name:nm,dong:'검증동',lawd:l,areaM2:84.9,amountMan:a,y:2026,m:10,d:1});
+          localStorage.setItem(CMP_KEY,JSON.stringify([mk('검증A',150000,'11200'),mk('검증B',167000,'11500'),mk('검증C',230000,'11170')].slice(0,n)));
+          Object.assign(S,{cash:180000,income:30000,sgg:'11200',sido:'서울특별시',group:'seoul',houseStatus:'first',debtMonthly:0,lockedPrice:null,compareCodes:['11500','11170']});showResult(false);},items);
+        await q.waitForTimeout(700); await q.evaluate(()=>window.yk208Navigate('conditions')); await q.waitForTimeout(600);
+        const m=()=>q.evaluate(()=>{const box=document.getElementById('condPreview');if(!box||box.hidden)return null;const ul=box.querySelector('.cp-cmp'),d=box.querySelector('.cp-d');
+          const vis=x=>x&&x.getClientRects().length>0&&getComputedStyle(x).display!=='none';
+          return {ul:vis(ul),li:[...ul.querySelectorAll('li')].filter(vis).length,d:vis(d)?d.textContent.trim():'',below:Math.round(box.getBoundingClientRect().bottom-box.querySelector('.cp-v').getBoundingClientRect().bottom)};});
+        const same=await m();
+        await q.evaluate(()=>{S.cash=150000;if(typeof syncCta==='function')syncCta();document.dispatchEvent(new Event('input'));}); await q.waitForTimeout(900);
+        const changed=await m(); res.push({w,scheme,items,same,changed,e:e.length}); await c.close();
+      }
+      const bad=res.filter(r=>!r.same||!r.changed||r.e||r.same.ul||r.same.below>24||!/^지난 계산 .+보다 −/.test(r.changed.d)||(r.items?!(r.changed.ul&&r.changed.li>=1):r.changed.ul));
+      ok(!bad.length, `v440 내 조건 카드 실측 — 바뀐 게 없으면 빈 목록 칸 · 구분선 없음(값 아래 ${res[0].same&&res[0].same.below}px) · 바꾸면 「지난 계산 …보다 −」 · 비교함 줄 · 비교함 비면 목록 칸 없음`, JSON.stringify(res));
     }
     // v396 — 실거래 탭 고르기 단추 실측(320 · 390 · 1264 · 지도 보기 + 목록 보기): 고른 것 모두 rgb(36, 88, 255) · 700 / 안 고른 것 rgb(70, 82, 98) · 600 /
     //   글자 14(쪽 탭 「내 지역 | 서울 25개 구」만 16) / 붙은 단추 틀 둘 다 rgb(228, 232, 241) / 모서리 10 · 14 · 999 · 0 밖 없음 / 필터 흰 면 · 높이 = 정렬 줄 / 분포 접기 줄 14 · 600 · 먹색
