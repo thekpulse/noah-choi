@@ -1504,6 +1504,35 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (!tm.includes('종전 집과 새 집이 모두 조정대상지역이면 2년, 아니면 3년 안에 종전 집 처분') || /\(3년 안에 종전 집 처분\)/.test(tm)) bad.push('switch-home-timing');
   ok(!bad.length, 'v442 처분기한 — POLICY 3년 · 두 집 조정 2년(시행령 제28조의5 · 2026.10.1) · 화면 문구 새 집 지역별 · 갈아타기 글 2편 · 서민 상한 8억 · POLICY 미확인 0', bad.join(' | '));
 }
+// 129) v443 — 실거래 지도 화면 가득(오너 결정 2026-12-06 · 시안 승인): PC = 왼쪽 목록(430 · 1열) + 오른쪽 지도 고정(머리줄 아래 ~ 화면 끝 · 아래 탭이 떠 있는 폭이면 그 위) · 지도 보기에서 「목록 | 지도」 숨김
+//      휴대폰 = 지도 보기에서 「실거래」 제목 · 전환 줄 빼고 지도를 화면 끝까지 · 「목록으로 보기 · 단지 N곳 ›」(목록 탭을 그대로 누름) · 「대출 규칙이 달라…」 표는 「거래 분포 자세히」 안으로
+//      ⚠ fixed가 #viewDeals 기준으로 잡히지 않게 실거래 화면 나타남 효과를 투명도만(transform 없음) · 「서울 25개 구」 보기 · 다른 탭이면 끔 · 조회 · 기록 없음 · 다크 앞
+{
+  const st = ((html.match(/<style id="v443-map-screen">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sc = ((html.match(/<script id="v443-map-screen">[\s\S]*?<\/script>/) || [])[0] || '');
+  const bad = [];
+  const P = 'html:not(#y443):not(#y443b) body.yk208';
+  if (!(html.indexOf('<script id="v443-map-screen">') > html.indexOf('<script id="v441-browse-line">') && html.indexOf('<script id="v443-map-screen">') < html.indexOf('<style id="v401-dark">'))) bad.push('자리(v441 뒤 · 다크 앞)');
+  const kf = (st.match(/@keyframes v443-fade\{[^}]*\}[^}]*\}/) || [''])[0];
+  if (!kf || /transform|translate/.test(kf) || !st.includes(P + ' #app#app #viewDeals.rview:not([hidden]){animation-name:v443-fade}')) bad.push('나타남 효과 투명도만');
+  const pc = (st.match(/@media\(min-width:960px\)\{([\s\S]*?)\n\}/) || ['', ''])[1];
+  if (!/\.v443-map #app#app #dealMapPanel\{position:fixed!important;[^}]*top:var\(--v443-top,64px\)!important;left:var\(--v443-left,594px\)!important;right:0!important;bottom:var\(--v443-bottom,0px\)!important/.test(pc)) bad.push('PC 지도 고정');
+  if (!/\.v443-map #app#app #viewDeals\{width:430px!important/.test(pc) || !/\.v443-map #app#app #viewDeals #dealList\{grid-template-columns:minmax\(0,1fr\)!important\}/.test(pc) || !/\.v443-map #app#app #viewDeals #dealViewBar\{display:none!important\}/.test(pc)) bad.push('PC 왼쪽 칸 · 1열 · 전환 숨김');
+  const mo = (st.match(/@media\(max-width:959px\)\{([\s\S]*?)\n\}/) || ['', ''])[1];
+  if (!/\.v443-map #app#app #viewDeals>\.v283-page-head\{display:none!important\}/.test(mo) || !/\.v443-map #app#app #viewDeals \.deal-viewrow\{display:none!important\}/.test(mo)) bad.push('휴대폰 제목 · 전환 줄');
+  if (!/\.v443-map #app#app #dealMapPanel\{position:relative!important;[^}]*width:100vw!important;margin-left:calc\(50% - 50vw\)!important;height:max\(360px,calc\(100svh - var\(--v443-mt,300px\)\)\)!important\}/.test(mo)) bad.push('휴대폰 지도 화면 끝까지');
+  if (!/\.v443-pill\{position:absolute;[^}]*min-height:44px;[^}]*font-size:16px;/.test(mo)) bad.push('목록 단추(누름 44 · 글자 16)');
+  if (!st.includes(P + '.v443-map #app#app #viewDeals #dealCard:not(.v208-distribution-open) #dealDistribution .rt366{display:none!important}')) bad.push('기준 표 → 자세히 안');
+  if (!/var on = !view\.hidden && !panel\.hidden && panel\.getClientRects\(\)\.length > 0;/.test(sc)) bad.push('켜는 조건(25개 구 · 다른 탭 끔)');
+  if (!/var tab = document\.getElementById\('dealListTab'\); if\(tab\) tab\.click\(\);/.test(sc) || !/status \? status\.textContent\.trim\(\) : ''/.test(sc) || !/단지\\s\*\(\[\\d,\]\+\)\\s\*곳/.test(sc)) bad.push('목록 단추 = 목록 탭 · 글자는 지도 상태 문장');
+  if (!/\['dealMapRange','dealMapLegend'\]/.test(sc) || !/var to = wide\.matches \? dock : foot;/.test(sc)) bad.push('범위 · 범례 칸 · 안내는 PC 칸 / 휴대폰 지도 아래');
+  if (!/\.v443-map #app#app #viewDeals\{padding-bottom:var\(--v443-room,0px\)!important\}/.test(mo) || !/var room = Math\.max\(0, Math\.ceil\(mt - headBottom\(\) - 8 - \(document\.documentElement\.scrollHeight - cur - h\)\)\);/.test(sc)
+      || !/mapNode\.addEventListener\('click', function\(e\)\{[\s\S]*?closest\('\.yk-map-label'\)[\s\S]*?\}, true\);/.test(sc)) bad.push('휴대폰 지도 올림 여유 · 단지 누르면 올림(잡는 단계)');
+  if (/#dealMapPanel\{[^}]*border-(left|right|top|bottom):\d/.test(st)) bad.push('지도 카드 선(v394 선 없음)');
+  if (/fetch\(|apt-price|apt-reach|track\(|localStorage|sessionStorage/.test(sc)) bad.push('조회 · 기록');
+  if (/\.5px|font-size:15px|border-radius:16px/.test(st)) bad.push('스케일 밖');
+  ok(!bad.length, 'v443 실거래 지도 화면 가득 — PC 왼쪽 목록 + 오른쪽 지도 고정 · 휴대폰 지도 화면 끝까지 · 목록 단추 · 기준 표는 자세히 안 · 나타남 투명도만 · 25개 구 끔 · 조회 · 기록 없음 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1736,7 +1765,8 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await page.waitForFunction(()=>DEAL.status==='done'||DEAL.status==='ok'||Array.isArray(DEAL.items)&&DEAL.items.length>0);
       await page.evaluate(()=>window.yk208Navigate('map'));
       await page.waitForFunction(()=>window.__ykMap&&window.__ykMap.isReady());
-      await page.locator('#dealMapTab').click();
+      /* v443 — 휴대폰 지도 보기에서는 「목록 | 지도」 줄이 숨음(「목록으로 보기」 단추가 대신함) → 보이면 누르고, 이미 지도 보기면 그대로 */
+      if(await page.locator('#dealMapTab').isVisible().catch(()=>false)) await page.locator('#dealMapTab').click(); else await page.evaluate(()=>{if(document.getElementById('dealMapPanel').hidden)document.getElementById('dealMapTab').click();});
       await page.waitForFunction(()=>document.querySelectorAll('.yk-map-group[data-level=gu]').length>=3,null,{timeout:15000});
       await page.waitForTimeout(400);
       const read=()=>page.evaluate(()=>{const all={};DEAL.items.filter(d=>Number(d.amountMan)>0&&(typeof DEAL.pass!=='function'||DEAL.pass(d))).forEach(d=>{(all[d.lawd]=all[d.lawd]||[]).push(Number(d.amountMan));});
@@ -1748,8 +1778,10 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       ok(d1.layer==='deal' && d1.gu['도봉구'].basis==='shown' && d1.gu['도봉구'].median===d1.budget && d1.gu['강북구'].median===Math.round(d1.budget*0.85)-1 && /예상 집값 ±20% 안 거래 1건/.test(d1.gu['도봉구'].aria), 'v338 단지 보기 — 구 알약은 예상 집값 ±범위 안 거래의 중앙값', JSON.stringify(d1).slice(0,400));
       ok(d1.gu['강남구'].hidden===true && d1.all['강남구']===990000 && d1.gu['강남구'].text!=='0만', 'v338 범위 안 거래가 없는 구는 단지 보기에서 알약을 내지 않음(0으로 적지 않음)', JSON.stringify(d1.gu['강남구']));
       ok(/알약 금액은 예상 집값 ±20% 안 거래의 중앙값이에요\./.test(d1.note), 'v338 단지 보기의 알약 설명');
-      await page.evaluate(()=>window.__ykMap.setLayer('area'));await page.waitForTimeout(300);
+      /* v443 — 휴대폰 지도가 화면 끝까지라(칸이 커져) 처음 맞춤이 한 단계 더 들어가 동 단계가 될 수 있음 → 구 알약을 보는 검사라 구 단계(zoom 10)로 */
+      const z338=await page.evaluate(()=>{window.__ykMap.setLayer('area');const m=window.__fakeMap;const z=m?m.zoom:null;if(m){m.zoom=10;m._idle();}return z;});await page.waitForTimeout(300);
       const d2=await read();
+      await page.evaluate(z=>{const m=window.__fakeMap;if(m&&z!=null){m.zoom=z;m._idle();}},z338);await page.waitForTimeout(300);   /* 원래 맞춘 단계로 되돌림(아래 v412는 그 화면에서 봄) */
       ok(d2.layer==='area' && ['도봉구','강북구','강남구'].every(n=>d2.gu[n].basis==='all' && d2.gu[n].median===d2.all[n] && !d2.gu[n].hidden) && /면적 구분 없는 최근 거래가 중앙값/.test(d2.note), 'v338 동네 시세 보기 — 전체 거래 중앙값 그대로 · 세 구 모두 보임', JSON.stringify(d2.gu).slice(0,300));
       await page.evaluate(()=>window.__ykMap.setLayer('deal'));await page.waitForTimeout(300);
       const d3=await read();
@@ -3023,9 +3055,9 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         /* ② 크기 — 지도가 옛 크기를 들고 있는 상태를 만든 뒤 칸 높이를 바꿈 */
         const real=m.getSize.bind(m); let frozen=real(), calls=0; m.getSize=()=>frozen; m.autoResize=()=>{calls++;frozen=real();};
         const stage=document.querySelector('#viewDeals .yk-map-stage'); const h0=Math.round(document.getElementById('dealMap').getBoundingClientRect().height);
-        stage.style.setProperty('height','300px','important'); await wait(400);
+        stage.style.setProperty('height','300px','important'); stage.style.setProperty('flex','0 0 auto','important'); await wait(400);   /* v443 — 지도 칸이 세로 flex(남은 높이를 채움)라 높이만 주면 그대로 → flex도 풂 */
         const h1=Math.round(document.getElementById('dealMap').getBoundingClientRect().height), after=frozen;
-        stage.style.removeProperty('height'); await wait(300);
+        stage.style.removeProperty('height'); stage.style.removeProperty('flex'); await wait(300);
         /* ③ 단계 — 동 알약을 눌러 단지 단계로 내려간 뒤, 그 화면에서 주변 지역을 불러와 다시 그려도 단지 단계 그대로(전에는 다시 그리며 단계 표시가 지워져 동 · 구로 돌아감) */
         m.zoom=10; m._idle(); await wait(300);
         const lv0=window.__ykMap.level(); const g=[...document.querySelectorAll('#dealMap .yk-map-group')].find(x=>!x.hidden&&x.isConnected);
@@ -3323,6 +3355,54 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       ok(g441, `v441 둘러보기 한 줄 실측(합성 실거래 · 가짜 지도 390) — 다른 구 단지를 누른 뒤 「${A.after&&A.after.line&&A.after.line.text}」 화면 안(${A.after&&A.after.line&&A.after.line.top}px) · 내 구는 없음 · 돌아가기 누르면 둘러보기 끝`, JSON.stringify({A:A.after&&A.after.line,M:M.after&&M.after.line,B:B.after&&B.after.back,Be:B.e}));
       ok(g439, `v439 표에서 누른 그 거래로 시트 실측(합성 실거래 · 가짜 지도) — 줄 ${A.pick&&A.pick.rowPrice} = 시트 ${A.after&&A.after.price} · 다시 그려도 그대로 · 내 구 같음 · 못 찾으면 가장 최근 거래 + 한 줄`, JSON.stringify({Ae:A.e,Me:M.e,Ne:N.e,A:A.after,Ap:A.pick,M:M.after,Mp:M.pick,N:N.after}).slice(0,1800));
       ok(g435, `v435 25개 구 단지 표 실측(합성 실거래 · 가짜 지도) — 줄 ${A.look.li}개 모두 단추 · 줄 오른쪽을 눌러도 단추 · 다른 구: 둘러보기 · 조회 ${A.calls}번 · 그 단지 시트 · 내 구: 조회 ${M.calls}번 · 시트 · 필터로 빠지면 이유 한 줄 · 단추 글자 = 원래 글자`, JSON.stringify({A,M,F}).slice(0,1800));
+    }
+    // v443 — 실거래 지도 화면 가득 실측(합성 실거래 · 가짜 지도): 1264 = 지도 고정(위 64 · 아래 화면 끝 · 왼쪽 목록 오른쪽) · 가로 넘침 없음 · 25개 구면 끔(왼쪽 칸 원래 폭)
+    //   390 = 지도가 첫 화면 안에서 시작해 화면 아래 끝까지 · 목록 단추 「목록으로 보기 · 단지 N곳 ›」 → 누르면 목록 · 지도 탭 → 다시 지도 · 기준 표 숨김 · 25개 구면 끔
+    {
+      const res443=[];
+      for(const w of [1264,390]){
+        const c=await browser.newContext(w<500?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1264,height:900}});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='oapi.map.naver.com')return route.fulfill({contentType:'text/javascript',body:FAKE_NAVER_338});if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){const lawd=u.searchParams.get('lawd'),ymd=u.searchParams.get('ymd');if(lawd!=='11215')return route.fulfill({json:{ok:true,items:[],total:0}});
+            const items=Array.from({length:30},(_,i)=>({name:'자양검증'+(i%15),dong:'자양동',jibun:String(100+(i%15)),areaM2:84,amountMan:30000+(i%15)*1500,buildYear:2012,floor:5,y:+ymd.slice(0,4),m:+ymd.slice(4),d:1+(i%25)}));
+            return route.fulfill({json:{ok:true,items,total:items.length}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:30000,income:9000,sgg:'11215',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{});
+        await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(400);
+        if(await q.locator('#dealMapTab').isVisible().catch(()=>false)) await q.locator('#dealMapTab').click();
+        await q.waitForFunction(()=>document.body.classList.contains('v443-map')&&document.querySelectorAll('#dealMap .yk-map-label,#dealMap .yk-map-group').length>0,null,{timeout:15000}).catch(()=>{}); await q.waitForTimeout(600);
+        const look=()=>q.evaluate(()=>{const p=document.getElementById('dealMapPanel'),r=p.getBoundingClientRect(),v=document.getElementById('viewDeals').getBoundingClientRect(),pill=document.getElementById('dealListPill443'),t=document.querySelector('#dealDistribution .rt366');
+          return {on:document.body.classList.contains('v443-map'),pos:getComputedStyle(p).position,top:Math.round(r.top),bottom:Math.round(r.bottom),left:Math.round(r.left),width:Math.round(r.width),vRight:Math.round(v.right),vW:Math.round(v.width),vh:innerHeight,sw:document.documentElement.scrollWidth,iw:innerWidth,
+            pill:pill&&getComputedStyle(pill).display!=='none'?pill.textContent:null,rt:t?getComputedStyle(t).display:'없음',list:getComputedStyle(document.getElementById('dealList')).display,head:(h=>h?getComputedStyle(h).display:'')(document.querySelector('#viewDeals>.v283-page-head'))};});
+        await q.evaluate(()=>scrollTo(0,0)); await q.waitForTimeout(200);
+        const a=await look(); let b=null,d=null;
+        let tap=null;
+        if(w<500){ tap=await q.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),m=window.__fakeMap;if(!m)return {err:'no map'};scrollTo(0,0);await W(150);
+            m.zoom=18;m._idle();await W(300);const any=[...document.querySelectorAll('#dealMap .yk-map-label')].find(l=>l.__ykPosition);if(!any)return {err:'no label'};
+            m.setCenter(any.__ykPosition);m._idle();await W(400);
+            for(let i=0;i<3&&window.__ykMap.level()!=='deal';i++){const g=[...document.querySelectorAll('#dealMap .yk-map-group')].find(x=>!x.hidden&&x.getClientRects().length);if(!g)break;g.click();await W(700);}   /* 한 동뿐이면 동 알약 → 눌러 단지 단계로 */
+            {const any2=[...document.querySelectorAll('#dealMap .yk-map-label')].find(l=>l.__ykPosition);if(any2){m.zoom=18;m.setCenter(any2.__ykPosition);m._idle();await W(500);}}   /* 18단계면 겹친 단지도 묶음 대신 시트 */
+            scrollTo(0,0);await W(150);
+            const lab=[...document.querySelectorAll('#dealMap .yk-map-label')].find(l=>{const r=l.getBoundingClientRect();return r.width>0&&r.top>0&&r.bottom<innerHeight;});if(!lab)return {err:'no visible label',lv:window.__ykMap.level()};
+            const bar0=document.querySelector('#app .appbar'),head0=Math.max(0,Math.round(bar0.getBoundingClientRect().bottom));const y0=scrollY;lab.click();await W(800);const d=document.getElementById('dealMapDetail'),act=document.querySelector('#dealMap .yk-map-label.is-active'),bar=document.querySelector('#app .appbar');
+            return {y0,y1:Math.round(scrollY),ptop:Math.round(document.getElementById('dealMapPanel').getBoundingClientRect().top),head:head0,open:!d.hidden,sheetTop:Math.round(d.getBoundingClientRect().top),act:act?Math.round(act.getBoundingClientRect().bottom):null};});
+          await q.evaluate(()=>{const d=document.getElementById('dealMapDetail');const x=d&&d.querySelector('.why-dismiss,[aria-label="닫기"],button[aria-label*="닫"]');if(x&&!d.hidden)x.click();scrollTo(0,0);}); await q.waitForTimeout(400);
+          if(await q.locator('#dealListPill443').isVisible().catch(()=>false)){ await q.locator('#dealListPill443').click(); await q.waitForTimeout(500); b=await look(); if(await q.locator('#dealMapTab').isVisible().catch(()=>false)){ await q.locator('#dealMapTab').click(); await q.waitForTimeout(800); d=await look(); } } }
+        else { await q.evaluate(()=>scrollTo(0,99999)); await q.waitForTimeout(300); b=await look(); await q.evaluate(()=>scrollTo(0,0)); }
+        await q.evaluate(()=>window.__yk357&&window.__yk357.show('reach',{query:false})); await q.waitForTimeout(500); const f=await look();
+        await q.evaluate(()=>window.__yk357&&window.__yk357.show('mine')); await q.waitForTimeout(600); const g=await look();
+        res443.push({w,a,b,d,f,g,tap,e:e.slice(0,3)}); await c.close();
+      }
+      const P=res443.find(r=>r.w===1264),M=res443.find(r=>r.w===390);
+      const gP=P&&P.a.on&&P.a.pos==='fixed'&&Math.abs(P.a.top-64)<=2&&P.a.bottom===P.a.vh&&P.a.left>=P.a.vRight&&P.a.vW<=430&&P.a.sw===P.a.iw&&P.a.list!=='none'&&P.a.rt!=='block'
+        &&P.b.on&&Math.abs(P.b.top-64)<=2&&P.b.bottom===P.b.vh&&!P.f.on&&P.f.vW>900&&P.g.on&&!P.e.length;
+      const gM=M&&M.a.on&&M.a.top>0&&M.a.top<=M.a.vh-360&&M.a.bottom>=M.a.vh-1&&M.a.left===0&&M.a.width===390&&M.a.sw===390&&/^목록으로 보기 · 단지 \d+곳 ›$/.test(M.a.pill||'')&&M.a.head==='none'&&M.a.rt!=='block'
+        &&M.b&&!M.b.on&&M.b.list!=='none'&&M.b.head!=='none'&&M.d&&M.d.on&&!M.f.on&&M.g.on&&!M.e.length
+        &&M.tap&&!M.tap.err&&M.tap.y0===0&&M.tap.y1>0&&Math.abs(M.tap.ptop-M.tap.head-8)<=2&&M.tap.open&&M.tap.act!=null&&M.tap.act<=M.tap.sheetTop;   /* 단지를 누르면 지도 칸이 머리줄 아래로 올라가고 누른 단지가 시트 위에 보임 */
+      ok(gP&&gM, `v443 실거래 지도 화면 가득 실측(합성 실거래 · 가짜 지도) — 1264 지도 ${P&&P.a.left}~${P&&P.a.iw} × ${P&&P.a.top}~${P&&P.a.bottom} 고정 · 390 지도 ${M&&M.a.top}~${M&&M.a.bottom} · 단지 누르면 지도 칸 ${M&&M.tap&&M.tap.ptop}px · 단지 아래 끝 ${M&&M.tap&&M.tap.act} ≤ 시트 ${M&&M.tap&&M.tap.sheetTop} · 「${M&&M.a.pill}」 → 목록 → 지도 · 25개 구면 끔`, JSON.stringify(res443));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
