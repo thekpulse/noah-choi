@@ -19,7 +19,7 @@ const html = read('index.html');
 
 // 1) 계산 엔진 잠금 — POLICY가 든 <script> 시작부터 「ENGINE END」 표식까지 SHA-256.
 //    엔진을 일부러 열었다면 아래 값을 새로 계산해 바꾸고, 왜 열었는지 README에 적는다.
-const ENGINE_SHA256 = '2298b306abf27a3d5160407dfe0989b5864fdbf7d7f1ab72e6781c7f245958c7'; // v426 — POLICY firstTime.other 0.8 출처 주석만 추가 · 정책값 · 코드 그대로(v320 2b85bce2…)
+const ENGINE_SHA256 = 'b1edda382d781834529590cec87f4726a67b601d0f572bae2644024e36987302'; // v442 — POLICY 점검: dispose에 yearsBothReg 2(시행령 제28조의5 · 2026.10.1) · seomin.priceCap 8억 · 주석(85㎡ 출처 · 보금자리 생애최초). 계산 함수 그대로(v426 2298b306…)
 {
   const p = html.indexOf('const POLICY');
   const st = html.lastIndexOf('<script', p), en = html.indexOf('ENGINE END');
@@ -1474,6 +1474,35 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/fetch\(|apt-price|apt-reach|track\(|localStorage/.test(sc)) bad.push('조회 · 기록');
   if (!/\.b441-line\{display:flex;[^}]*background:#EEF3FF;color:#192332\}/.test(st) || !/\.b441-line button\{flex:none;min-height:44px;/.test(st) || /\.5px/.test(st)) bad.push('모양(머리와 같은 색 · 누름 44px)');
   ok(!bad.length, 'v441 둘러보기 한 줄 — 지도 칸 맨 위 · 둘러볼 때만 · 돌아가기는 머리 단추 그대로 · 조회 · 기록 없음 · 다크 앞', bad.join(', '));
+}
+// 128) v442 — POLICY 점검(2026.12.06): 일시적 2주택 취득세 처분기한 = 두 집 모두 조정대상지역이면 2년 · 아니면 3년(지방세법 시행령 제28조의5 · 대통령령 제36736호) · 화면 문구가 새 집 지역에 맞춰 말함 · 갈아타기 글 2편 · 서민 상한 8억 · 85㎡ 출처
+{
+  const vm = await import('node:vm');
+  const bad = [];
+  const p = html.indexOf('const POLICY'), st = html.indexOf('>', html.lastIndexOf('<script', p)) + 1, en = html.indexOf('ENGINE END');
+  const a = html.indexOf('function houseEchoText('), b = html.indexOf('/* 지금 고른 pick', a);
+  const c = vm.createContext({});
+  vm.runInContext(html.slice(st, en) + '*/;var S={houseStatus:"multi",ownCount:1,disposePlan:true,sgg:null};' + (a > 0 && b > a ? html.slice(a, b) : 'function houseEchoText(){return ""}') + ';globalThis.__={POLICY,S,houseEchoText,zoneFromSgg};', c);
+  const { POLICY, S, houseEchoText, zoneFromSgg } = c.__;
+  if (!(POLICY.dispose && POLICY.dispose.years === 3 && POLICY.dispose.yearsBothReg === 2)) bad.push('POLICY.dispose 3년 · 두 집 조정 2년');
+  if (POLICY.seomin.priceCap !== 800000000) bad.push('서민 상한 8억');
+  const pol = html.slice(p, html.indexOf('\n};', p));
+  if (/미확인/.test(pol)) bad.push('POLICY 안 「미확인」 남음');
+  if (!/대통령령 제36736호\(2026\.9\.30 공포 · 10\.1 시행\)/.test(pol) || !/확인일 : 2026\.12\.06/.test(pol)) bad.push('dispose 출처 · 확인일');
+  if (!/농어촌특별세법 제4조 제11호/.test(pol)) bad.push('85㎡ 출처');
+  const say = sgg => { S.sgg = sgg; return houseEchoText(); };
+  const zs = ['11440','28200','30170'].map(zoneFromSgg).join(',');
+  if (zs !== 'reg,metro,other') bad.push('예시 구 지역 ' + zs);
+  const t1 = say('11440'), t2 = say('28200'), t3 = say('30170'), t4 = say(null);
+  if (!t1.startsWith('종전 집도 규제지역이면 2년, 아니면 3년 안에 팔면')) bad.push('규제지역 새 집: ' + t1);
+  if (!t2.startsWith('종전 집을 3년 안에 팔면') || !t3.startsWith('종전 집을 3년 안에 팔면')) bad.push('비규제 새 집: ' + t2 + ' / ' + t3);
+  if (!t4.startsWith('종전 집을 3년(새 집과 종전 집이 모두 규제지역이면 2년) 안에 팔면')) bad.push('지역 전: ' + t4);
+  if (![t1,t2,t3,t4].every(x => x.endsWith('못 팔면 차액을 다시 내요.'))) bad.push('추징 문장');
+  const sh = read('switch-home.html'), tm = read('switch-home-timing.html');
+  if (!sh.includes('대출은 6개월, 취득세는 2년 또는 3년입니다.') || !sh.includes('기존 집도 조정대상지역이면 2년<br>아니면 3년') || !sh.includes('대통령령 제36736호(2026.9.30 공포 · 10.1 시행) 부칙 제2조 · 확인일 2026.12.6.')
+      || !sh.includes('2026년 8월 26일까지 새 집 매매계약을 맺고 계약금을 낸 사실이 서류로 확인되는 경우는 3년입니다.') || /3년 안에 팖|기존 집을 3년 안에 팔면|취득세의 처분 기한은 <strong>3년<\/strong>/.test(sh)) bad.push('switch-home');
+  if (!tm.includes('종전 집과 새 집이 모두 조정대상지역이면 2년, 아니면 3년 안에 종전 집 처분') || /\(3년 안에 종전 집 처분\)/.test(tm)) bad.push('switch-home-timing');
+  ok(!bad.length, 'v442 처분기한 — POLICY 3년 · 두 집 조정 2년(시행령 제28조의5 · 2026.10.1) · 화면 문구 새 집 지역별 · 갈아타기 글 2편 · 서민 상한 8억 · POLICY 미확인 0', bad.join(' | '));
 }
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
