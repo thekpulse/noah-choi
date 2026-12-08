@@ -1533,6 +1533,36 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/\.5px|font-size:15px|border-radius:16px/.test(st)) bad.push('스케일 밖');
   ok(!bad.length, 'v443 실거래 지도 화면 가득 — PC 왼쪽 목록 + 오른쪽 지도 고정 · 휴대폰 지도 화면 끝까지 · 목록 단추 · 기준 표는 자세히 안 · 나타남 투명도만 · 25개 구 끔 · 조회 · 기록 없음 · 다크 앞', bad.join(', '));
 }
+// 130) v444 — 글 목록 그림 카드(오너 결정 2026-12-07 · 첫 화면은 그대로 · v315 유지): 카드마다 그림 칸(주제 아이콘 + 제목 속 핵심 말 · aria-hidden) · PC 세 칸 · 휴대폰 왼쪽 아이콘 칸 48
+//      핵심 말의 숫자는 그 카드 제목 · 요약에 있는 것만(새 수치 금지) · 아이콘 변수는 페이지 안에 정의 · 글 제목 · 주소 · 순서 그대로 · 다크 앞 · 스케일 안
+{
+  const art = read('articles.html');
+  const st = ((art.match(/<style id="v444-cards">[\s\S]*?<\/style>/) || [])[0] || '');
+  const stc = st.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !(art.indexOf('<style id="v444-cards">') > art.indexOf('<style id="v391-article">') && art.indexOf('<style id="v444-cards">') < art.indexOf('<style id="v401-dark">'))) bad.push('자리(v391 뒤 · 다크 앞)');
+  const main = (art.match(/<main>[\s\S]*?<\/main>/) || [''])[0];
+  const lis = [...main.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1]);
+  const defined = new Set([...art.matchAll(/--ic-([a-z0-9-]+):url\(/g)].map(m => m[1]));
+  const norm = s => s.replace(/<[^>]+>/g, '').replace(/[\s+]/g, '');
+  let cards = 0;
+  for (const li of lis) {
+    const m = li.match(/^<span class="c444-thumb" style="--c444:var\(--ic-([a-z0-9-]+)\)" aria-hidden="true"><i><\/i><b>([^<]+)<\/b><\/span><a href="(\/[a-z0-9-]+)"><strong>([^<]+)<\/strong><\/a><p>([\s\S]*?)<\/p>$/);
+    if (!m) { bad.push('카드 모양 ' + li.slice(0, 60)); continue; }
+    cards++;
+    const [, ic, key, href, title, sum] = m;
+    if (!defined.has(ic)) bad.push('아이콘 정의 없음 ' + ic);
+    const nums = key.match(/\d[\d,]*\s*(?:억\s*\d+\s*천|억|천|만원|%p|%|개\s*구|곳|년\s*\d+\s*월)?/g) || [];
+    for (const n of nums) if (!norm(title + sum).includes(norm(n))) bad.push(`${href} 핵심 말 「${n}」이 제목 · 요약에 없음`);
+  }
+  if (cards !== 20 || cards !== lis.length) bad.push(`카드 ${cards}/${lis.length}`);
+  const pc = (stc.match(/@media\(min-width:960px\)\{([\s\S]*?)\n\}/) || ['', ''])[1];
+  if (!/\.list\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/.test(pc) || !/\.list li\+li\{margin-top:0!important\}/.test(pc) || !/\.list li\{display:flex!important;flex-direction:column!important;align-items:stretch!important/.test(pc) || !/\.c444-thumb\{display:flex;[^}]*height:92px/.test(pc)) bad.push('PC 세 칸 · 띠 · 어긋남 고침');
+  if (!/body main \.list li\{display:grid!important;grid-template-columns:48px minmax\(0,1fr\)!important/.test(stc) || !/\.c444-thumb>i\{grid-column:1;grid-row:1\/span 2;align-self:center;width:48px;height:48px/.test(stc) || !/\.list li>p\{grid-column:1\/-1;grid-row:3\}/.test(stc)) bad.push('휴대폰 아이콘 칸 48 · 요약 전체 폭');
+  if (/\.5px|font-size:(?!var\()/.test(stc.replace(/font-size:var\(--t[0-8]\)/g, ''))) bad.push('글자 크기는 스케일 변수만 · .5px 없음');
+  if (/<script/.test(st)) bad.push('스크립트 없음');
+  ok(!bad.length, 'v444 글 목록 그림 카드 — 카드 20장 모두 그림 칸(아이콘 정의 · aria-hidden) · 핵심 말 숫자는 제목 · 요약에 있는 것만 · PC 세 칸(둘째 칸 8px 어긋남 고침) · 휴대폰 아이콘 칸 48 · 스케일 안 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3403,6 +3433,27 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         &&M.b&&!M.b.on&&M.b.list!=='none'&&M.b.head!=='none'&&M.d&&M.d.on&&!M.f.on&&M.g.on&&!M.e.length
         &&M.tap&&!M.tap.err&&M.tap.y0===0&&M.tap.y1>0&&Math.abs(M.tap.ptop-M.tap.head-8)<=2&&M.tap.open&&M.tap.act!=null&&M.tap.act<=M.tap.sheetTop;   /* 단지를 누르면 지도 칸이 머리줄 아래로 올라가고 누른 단지가 시트 위에 보임 */
       ok(gP&&gM, `v443 실거래 지도 화면 가득 실측(합성 실거래 · 가짜 지도) — 1264 지도 ${P&&P.a.left}~${P&&P.a.iw} × ${P&&P.a.top}~${P&&P.a.bottom} 고정 · 390 지도 ${M&&M.a.top}~${M&&M.a.bottom} · 단지 누르면 지도 칸 ${M&&M.tap&&M.tap.ptop}px · 단지 아래 끝 ${M&&M.tap&&M.tap.act} ≤ 시트 ${M&&M.tap&&M.tap.sheetTop} · 「${M&&M.a.pill}」 → 목록 → 지도 · 25개 구면 끔`, JSON.stringify(res443));
+    }
+    // v444 — 글 목록 그림 카드 실측: 1264 세 칸 · 첫 줄 세 카드 위 끝 같음 · 그림 띠가 카드 폭 가득 · 높이 92 / 390 · 320 아이콘 칸 48 왼쪽 · 핵심 말이 제목 위 · 가로 넘침 없음
+    {
+      const r444={};
+      for(const w of [1264,390,320]){
+        const c=await browser.newContext({viewport:{width:w,height:900}});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();let pn=u.pathname==='/'?'/index.html':u.pathname;if(!path.extname(pn))pn+='.html';const file=path.resolve(ROOT,'.'+pn);if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/articles'); await q.evaluate(()=>document.fonts.ready);
+        r444[w]=await q.evaluate(()=>{const lis=[...document.querySelectorAll('#cases .list li')];const R=x=>x.getBoundingClientRect();
+          const cols=new Set(lis.map(l=>Math.round(R(l).left))).size, tops=lis.slice(0,3).map(l=>Math.round(R(l).top));
+          const l0=lis[0],t=l0.querySelector('.c444-thumb'),i=l0.querySelector('.c444-thumb>i'),b=l0.querySelector('.c444-thumb>b'),a=l0.querySelector('a');
+          if(!t||!i||!b||!a)return {n:0,cols,tops,liW:0,thW:-1,thH:0,i:[0,0,0],bAbove:false,bLeft:false,icon:'',sw:document.documentElement.scrollWidth,iw:innerWidth,hidden:null};   /* 그림 칸이 없는 판(v443)은 실패로 */
+          return {n:document.querySelectorAll('main .list li .c444-thumb').length,cols,tops,liW:Math.round(R(l0).width),thW:Math.round(R(t).width),thH:Math.round(R(t).height),
+            i:[Math.round(R(i).left-R(l0).left),Math.round(R(i).width),Math.round(R(i).height)],bAbove:Math.round(R(b).bottom)<=Math.round(R(a).top)+1,bLeft:Math.round(R(b).left)>Math.round(R(i).right),
+            icon:getComputedStyle(i).backgroundImage.slice(0,4),sw:document.documentElement.scrollWidth,iw:innerWidth,hidden:t.getAttribute('aria-hidden')};});
+        r444[w].e=e.slice(0,2); await c.close();
+      }
+      const P=r444[1264],M=r444[390],S=r444[320];
+      const g=P.n===20&&P.cols===3&&Math.max(...P.tops)-Math.min(...P.tops)<=1&&Math.abs(P.thW-P.liW)<=1&&P.thH===92&&P.icon==='url('&&P.sw===P.iw
+        &&[M,S].every(x=>x.n===20&&x.cols===1&&x.i[1]===48&&x.i[2]===48&&x.i[0]<=24&&x.bAbove&&x.bLeft&&x.icon==='url('&&x.sw===x.iw&&x.hidden==='true')&&![P,M,S].some(x=>x.e.length);
+      ok(g, `v444 글 목록 그림 카드 실측 — 1264 세 칸 · 첫 줄 위 끝 ${P.tops.join('/')} · 띠 ${P.thW}=${P.liW}×${P.thH} / 390 · 320 아이콘 칸 ${M.i[1]}×${M.i[2]} 왼쪽 · 핵심 말 제목 위 · 넘침 없음`, JSON.stringify(r444));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
