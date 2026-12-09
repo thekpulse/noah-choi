@@ -1608,6 +1608,24 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/<style[\s>]/.test(sc)) bad.push('스크립트 안 「<style」 글자');
   ok(!bad.length, 'v446 입력 진행 막대 마디 — 필수 칸 수(5 · 대출 없이 3)만큼 4px 틈으로 나눔 · 마디 수는 aria-valuemax · 색 · 높이 · 채움 그대로 · 조회 · 기록 없음 · 다크 앞', bad.join(', '));
 }
+// 133) v447 — PC 첫 화면 머리줄 메뉴(v445 다음 후보 2): 첫 화면(welcome232-on) · 1025 이상에서만 머리줄 오른쪽에 안내 페이지와 같은 세 링크(확장자 없는 주소)
+//      그 밖(입력 화면 · 결과 뒤 · 1024 이하)은 숨김 · v399 PC 탭과 같은 글자 14 600 #465262 · 높이 44 · 스케일 안 · 스크립트 없음 · 다크 앞
+{
+  const st = ((html.match(/<style id="v447-site-nav">[\s\S]*?<\/style>/) || [])[0] || '');
+  const sx = st.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bar = ((html.match(/<div class="appbar" role="banner">[\s\S]*?<\/div>/) || [])[0] || '');
+  const bad = [];
+  if (!/<button class="wordmark" id="homeBtn"[^>]*>영끌계산기<\/button>\s*<nav class="v447-site-nav" id="siteNav447" aria-label="사이트 안내"><a href="\/guide">계산 방법<\/a><a href="\/articles">글 목록<\/a><a href="\/about">소개·문의<\/a><\/nav>/.test(bar)) bad.push('머리줄 마크업(로고 뒤 · 세 링크 · 확장자 없음)');
+  if ((html.match(/id="siteNav447"/g) || []).length !== 1) bad.push('마크업 하나');
+  if (!st || !(html.indexOf('<style id="v447-site-nav">') > html.indexOf('<style id="v446-progress-steps">') && html.indexOf('<style id="v447-site-nav">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v446 뒤 · 다크 앞)');
+  if (!/html body\.yk208 #app#app \.appbar \.v447-site-nav\{display:none\}\s*@media \(min-width:1025px\)\{\s*html body\.yk208\.welcome232-on #app#app \.appbar \.v447-site-nav\{display:flex;/.test(sx)) bad.push('첫 화면 · 1025 이상에서만');
+  if (sx.split('\n').filter(l => l.includes('.v447-site-nav') && !l.includes('.v447-site-nav{display:none}')).some(l => !l.includes('body.yk208.welcome232-on '))) bad.push('보이는 규칙은 모두 welcome232-on 아래');
+  if (!/a\{display:inline-flex;align-items:center;height:44px;padding:0 var\(--sp-4\);border-radius:var\(--r-m\);color:#465262;font-size:var\(--t6\);font-weight:600;line-height:1\.4;/.test(sx)) bad.push('v399 탭과 같은 말(14 · 600 · #465262 · 44 · --r-m)');
+  if (/\d+\.5px|font-size:\d/.test(sx)) bad.push('스케일 밖 글자 · 0.5px');
+  if (/<script id="v447/.test(html)) bad.push('스크립트 없음');
+  if (/href="[^"]*\.html"/.test(bar)) bad.push('.html 링크');
+  ok(!bad.length, 'v447 PC 첫 화면 머리줄 메뉴 — 첫 화면 · 1025 이상에서만 계산 방법 · 글 목록 · 소개·문의(확장자 없는 주소 · 안내 페이지와 같은 이름) · v399 탭과 같은 글자 · 입력 · 결과 · 휴대폰 숨김 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3564,6 +3582,27 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       }
       const g=r446.every(r=>r.a0==='GGGGG'&&r.a2==='BBGGG'&&r.a3==='BBG'&&!r.e);
       ok(g, `v446 입력 진행 막대 마디 실측 — 0/5 ${r446[0].a0} · 2/5 ${r446[0].a2} · 대출 없이 2/3 ${r446[0].a3} (390 밝게 · 1264 다크 · 320 밝게) · 페이지 오류 없음`, JSON.stringify(r446));
+    }
+    // v447 — PC 첫 화면 머리줄 메뉴 실측: 1264 밝게 · 1264 다크 · 1025 → 세 링크 보임 · 오른쪽 끝 = 「내 집 예산 알아보기」 오른쪽 끝(±2) · 로고와 가운데 높이(±2) · 가로 넘침 없음
+    //   입력 화면으로 가면 숨김 · 「처음 화면」으로 돌아오면 다시 보임 · 1024 · 390은 첫 화면에서도 숨김  (v446: 1264 첫 화면 머리줄 오른쪽 빈칸)
+    {
+      const r447=[];
+      for(const [w,scheme] of [[1264,'light'],[1264,'dark'],[1025,'light'],[1024,'light'],[390,'light']]){
+        const c=await browser.newContext({viewport:{width:w,height:844},colorScheme:scheme});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.waitForSelector('#welcomeStart232',{state:'visible'}); await q.waitForTimeout(300);
+        const m=()=>q.evaluate(()=>{const n=document.getElementById('siteNav447');if(!n)return null;const vis=[...n.querySelectorAll('a')].filter(a=>a.getClientRects().length&&a.getBoundingClientRect().width>0);
+          const r=vis.map(a=>a.getBoundingClientRect()),lg=document.getElementById('homeBtn').getBoundingClientRect(),st=document.getElementById('welcomeStart232').getBoundingClientRect();
+          return {n:vis.length,names:vis.map(a=>a.textContent+'>'+a.getAttribute('href')).join(','),right:r.length?Math.round(r[r.length-1].right):0,startRight:Math.round(st.right),dy:r.length?Math.round(Math.abs((r[0].top+r[0].bottom)/2-(lg.top+lg.bottom)/2)):0,col:vis[0]?getComputedStyle(vis[0]).color:'',sw:document.documentElement.scrollWidth,iw:innerWidth};});
+        const home=await m();
+        await q.locator('#welcomeStart232').click(); await q.waitForTimeout(400); const entry=await m();
+        let back=null;const bk=q.locator('#welcomeBack232, .v232-back, button:has-text("처음 화면")').first();if(await bk.count()&&await bk.isVisible()){await bk.click();await q.waitForTimeout(400);back=await m();}
+        r447.push({w,scheme,home,entry:entry&&entry.n,back:back&&back.n,e:e.length}); await c.close();
+      }
+      const pc=r=>r.w>=1025;
+      const bad=r447.filter(r=>!r.home||r.e||r.entry!==0||(pc(r)?!(r.home.n===3&&r.home.names==='계산 방법>/guide,글 목록>/articles,소개·문의>/about'&&Math.abs(r.home.right-r.home.startRight)<=2&&r.home.dy<=2&&r.home.sw<=r.home.iw&&r.back===3&&(r.scheme==='dark'||r.home.col==='rgb(70, 82, 98)')):r.home.n!==0));
+      ok(!bad.length, `v447 PC 첫 화면 머리줄 메뉴 실측 — 1264 · 1025 첫 화면 세 링크(오른쪽 끝 ${r447[0].home&&r447[0].home.right} = 시작 단추 ${r447[0].home&&r447[0].home.startRight}) · 입력 화면 숨김 · 처음 화면으로 오면 다시 보임 · 1024 · 390 숨김 · 다크 · 오류 없음`, JSON.stringify(r447));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
