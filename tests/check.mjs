@@ -1592,6 +1592,22 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   }
   ok(!bad.length, 'v445 비교 탭 「내 예산에 맞는 실거래」 — 비교함 3곳 미만이면 홈과 같은 실거래 3줄 · 기존 담기 단추 · 차이 알약 · PC 단추 200 칸 · 조회 · 기록 없음 · 다크 짝 · 스크립트 안 <style 글자 없음(전 페이지)', bad.join(', '));
 }
+// 132) v446 — 입력 진행 막대 마디(v445 다음 후보 2 「0%일 때 빈 줄처럼 보임」): 같은 막대에 마스크로 4px(--sp-1) 틈 · 마디 수 = aria-valuemax(5 · 대출 없이 3)
+//      색 · 높이 · 채움 너비(count/total)는 그대로(v436 잠금이 지킴) · 조회 · 기록 없음 · 다크 앞
+{
+  const st = ((html.match(/<style id="v446-progress-steps">[\s\S]*?<\/style>/) || [])[0] || '');
+  const sc = ((html.match(/<script id="v446-progress-steps">[\s\S]*?<\/script>/) || [])[0] || '');
+  const sx = st.replace(/\/\*[\s\S]*?\*\//g, ''), cx = sc.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<style id="v446-progress-steps">') < html.indexOf('<script id="v446-progress-steps">') && html.indexOf('<script id="v446-progress-steps">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(다크 앞)');
+  if (!/#entryProgress233 \.ep233-track\{--ep446-n:5;-webkit-mask:linear-gradient\(90deg,#000 calc\(100% - var\(--sp-1\)\),transparent 0\) 0 0\/calc\(\(100% \+ var\(--sp-1\)\) \/ var\(--ep446-n\)\) 100% repeat-x;mask:/.test(sx)) bad.push('마스크 틈(--sp-1 · 마디 수 변수)');
+  if (/background|height|width|color|#[0-9a-f]{3,6}(?!0)/i.test(sx.replace(/#000/g, '').replace(/-webkit-mask:[^;]*;|mask:[^;]*;/g, ''))) bad.push('색 · 높이 · 너비는 건드리지 않음');
+  if (/\d+\.5px/.test(sx)) bad.push('0.5px 단위');
+  if (!/getAttribute\('aria-valuemax'\)/.test(cx) || !/setProperty\('--ep446-n'/.test(cx) || !/attributeFilter:\['aria-valuemax'\]/.test(cx)) bad.push('마디 수 = aria-valuemax');
+  if (/fetch\(|apiFetch|XMLHttpRequest|gtag\(|\btr\(|localStorage/.test(cx)) bad.push('조회 · 기록 없음');
+  if (/<style[\s>]/.test(sc)) bad.push('스크립트 안 「<style」 글자');
+  ok(!bad.length, 'v446 입력 진행 막대 마디 — 필수 칸 수(5 · 대출 없이 3)만큼 4px 틈으로 나눔 · 마디 수는 aria-valuemax · 색 · 높이 · 채움 그대로 · 조회 · 기록 없음 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3521,6 +3537,33 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         &&b.n===1&&b.picks===a.want.length&&b.pressed[0]==='true'&&b.pressed.slice(1).every(x=>x==='false')
         &&(a.want.length>=3?(d.n===3&&!d.box):true)&&calls===0&&!e.length);
       ok(g, `v445 비교 탭 「내 예산에 맞는 실거래」 실측(합성 실거래) — 빈 비교함에 홈과 같은 ${r445.map(r=>r.a.want&&r.a.want.length).join('/')}줄 · 알약만 · 1264 단추 ${r445[1].a.bW}px 오른쪽 · 다크 카드 ${r445[1].a.bg} · 담으면 줄 유지 · 3곳이면 칸 없음 · 칸 그릴 때 조회 0`, JSON.stringify(r445));
+    }
+    // v446 — 입력 진행 막대 마디 실측(390 밝게 · 1264 다크 · 320 밝게): 막대 캡처 가운데 줄에서 색 덩어리를 셈
+    //   0/5 → 회색 마디 5개 · 2/5 → 앞 2개 파랑 · 나머지 3개 회색 · 대출 없이(2/3) → 마디 3개 중 앞 2개 파랑  (v445: 0/5에 끊김 없는 줄 1개)
+    {
+      const r446=[];
+      for(const [w,scheme] of [[390,'light'],[1264,'dark'],[320,'light']]){
+        const c=await browser.newContext({viewport:{width:w,height:844},colorScheme:scheme,deviceScaleFactor:1});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.waitForSelector('#welcomeStart232',{state:'visible'}); await q.locator('#welcomeStart232').click(); await q.waitForTimeout(400);
+        const runs=async()=>{const t=q.locator('#entryProgress233 .ep233-track');await q.waitForTimeout(350);
+          const b64=(await t.screenshot({animations:'disabled'})).toString('base64');
+          return q.evaluate(async b=>{const im=new Image();im.src='data:image/png;base64,'+b;await im.decode();const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);
+            const d=x.getImageData(0,Math.floor(im.height/2),im.width,1).data;const px=[];for(let i=0;i<im.width;i++)px.push([d[i*4],d[i*4+1],d[i*4+2]]);
+            const bg=px[0],blue=p=>p[2]>200&&p[0]<120,diff=(p,o)=>Math.abs(p[0]-o[0])+Math.abs(p[1]-o[1])+Math.abs(p[2]-o[2]);
+            // 막대 바깥 색은 막대 부모 바탕: 틈은 그 색(마스크로 비침). 마디 = 바탕과 다른 픽셀 덩어리
+            let n=document.querySelector('#entryProgress233').parentElement,bgc='';while(n){const v=getComputedStyle(n).backgroundColor;if(v!=='rgba(0, 0, 0, 0)'&&v!=='transparent'){bgc=v;break;}n=n.parentElement;}
+            const bgv=(bgc.match(/\d+/g)||[0,0,0]).slice(0,3).map(Number);
+            const segs=[];let cur=null;for(const p of px){const on=diff(p,bgv)>12;if(on){if(!cur){cur={len:0,blue:0};segs.push(cur);}cur.len++;if(blue(p))cur.blue++;}else cur=null;}
+            return segs.filter(s=>s.len>=4).map(s=>s.blue>s.len/2?'B':'G').join('');},b64);};
+        const a0=await runs();
+        await q.evaluate(()=>{S.sgg='11590';S.houseStatus='none';syncCta();}); const a2=await runs();
+        await q.evaluate(()=>{S.noLoan=true;syncCta();}); const a3=await runs();
+        r446.push({w,scheme,a0,a2,a3,e:e.length}); await c.close();
+      }
+      const g=r446.every(r=>r.a0==='GGGGG'&&r.a2==='BBGGG'&&r.a3==='BBG'&&!r.e);
+      ok(g, `v446 입력 진행 막대 마디 실측 — 0/5 ${r446[0].a0} · 2/5 ${r446[0].a2} · 대출 없이 2/3 ${r446[0].a3} (390 밝게 · 1264 다크 · 320 밝게) · 페이지 오류 없음`, JSON.stringify(r446));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
