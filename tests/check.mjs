@@ -1563,6 +1563,35 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/<script/.test(st)) bad.push('스크립트 없음');
   ok(!bad.length, 'v444 글 목록 그림 카드 — 카드 20장 모두 그림 칸(아이콘 정의 · aria-hidden) · 핵심 말 숫자는 제목 · 요약에 있는 것만 · PC 세 칸(둘째 칸 8px 어긋남 고침) · 휴대폰 아이콘 칸 48 · 스케일 안 · 다크 앞', bad.join(', '));
 }
+// 131) v445 — 비교 탭 빈 화면 살리기(오너 결정 2026-12-08): 비교함이 3곳보다 적으면 비교 탭 아래에 「내 예산에 맞는 실거래」 최대 3줄(홈 대표 거래와 같은 __ykHeroRows)
+//      줄마다 단지 · 금액 · 위치 · 예상 집값과의 차이 알약 · 「비교함에 담기」(기존 cmpBtnHtml · 기존 담기 흐름) · 3곳이 차면 숨김 · 새 조회 · 기록 없음 · cmpRender를 감싸서 잇기
+//      + 다크 생성기 함정 잠금: 모든 페이지에서 <script> 안에 「<style」 글자가 없을 것(v443 주석의 <style id=…> 글자 때문에 tools/dark.mjs가 뒤 덩어리를 삼켜 v445 다크가 빠졌던 일)
+{
+  const st = ((html.match(/<style id="v445-cmp-picks">[\s\S]*?<\/style>/) || [])[0] || '');
+  const stc = st.replace(/\/\*[\s\S]*?\*\//g, '');
+  const sc = ((html.match(/<script id="v445-cmp-picks">[\s\S]*?<\/script>/) || [])[0] || '');
+  const scc = sc.replace(/\/\*[\s\S]*?\*\//g, '');
+  const dark = ((html.match(/<style id="v401-dark">[\s\S]*?<\/style>/) || [])[0] || '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<script id="v445-cmp-picks">') > html.indexOf('<style id="v445-cmp-picks">') && html.indexOf('<script id="v445-cmp-picks">') < html.indexOf('<style id="v401-dark">'))) bad.push('자리(다크 앞)');
+  const scn = scc.replace(/\s+/g, '');
+  if (!/varprev=cmpRender;cmpRender=function\(\)\{varr=prev\.apply\(this,arguments\);try\{paint\(\);\}catch\(e\)\{\}returnr;\};/.test(scn)) bad.push('cmpRender 감싸기');
+  if (!/if\(cmpLoad\(\)\.length>=CMP_MAX\)return;/.test(scn)) bad.push('3곳이면 숨김');
+  if (!/window\.__ykHeroRows\(DEAL\.lastPrice\)/.test(scc)) bad.push('홈 대표 거래와 같은 줄');
+  if (!/cmpBtnHtml\(x\)/.test(scc) || !/dealBudgetGapHtml\(/.test(scc)) bad.push('기존 담기 단추 · 차이 알약');
+  if (!/<h3>내 예산에 맞는 실거래<\/h3>/.test(scc) || !/setAttribute\('aria-label',\s*'내 예산에 맞는 실거래'\)/.test(scc)) bad.push('제목 · 이름표');
+  if (!/addEventListener\('deals:ready'/.test(scc)) bad.push('실거래 도착 뒤 다시 그림');
+  if (/fetch\(|apt-price|apt-reach|track\(|localStorage|sessionStorage|추천|좋은|괜찮/.test(scc)) bad.push('조회 · 기록 · 평가 말');
+  if (!/\.c445-gap\{[^}]*font-size:0!important/.test(stc) || !/\.c445-gap \.budget-delta\{[^}]*font-size:var\(--t7,13px\)!important/.test(stc)) bad.push('알약만 보이기(앞말 sr-only)');
+  if (!/@media\(min-width:960px\)\{[\s\S]*?\.cmp445 li\{grid-template-columns:minmax\(0,1fr\) auto 200px;[\s\S]*?\.cmp445 \.cmp-save\{grid-column:3;/.test(stc)) bad.push('PC 단추 오른쪽 200 칸');
+  if (/\.5px|border-radius:(?!20px|var\(--r-s,10px\))[^;}]+/.test(stc) || /font-size:(?!0!important|var\(--t[4-7],1\dpx\))/.test(stc)) bad.push('스케일 밖');
+  if ((dark.match(/:not\(#c445\):not\(#c445b\) body\.yk208 #app#app \.cmp445[^{]*\{/g) || []).length < 8) bad.push('다크 짝(v401-dark)');
+  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+    const h = read(f);
+    for (const m of h.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if (/<style[\s>]/.test(m[2])) bad.push(`${f} 스크립트${m[1] || ''} 안 「<style」 글자(다크 생성기 함정)`);
+  }
+  ok(!bad.length, 'v445 비교 탭 「내 예산에 맞는 실거래」 — 비교함 3곳 미만이면 홈과 같은 실거래 3줄 · 기존 담기 단추 · 차이 알약 · PC 단추 200 칸 · 조회 · 기록 없음 · 다크 짝 · 스크립트 안 <style 글자 없음(전 페이지)', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3454,6 +3483,44 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       const g=P.n===20&&P.cols===3&&Math.max(...P.tops)-Math.min(...P.tops)<=1&&Math.abs(P.thW-P.liW)<=1&&P.thH===92&&P.icon==='url('&&P.sw===P.iw
         &&[M,S].every(x=>x.n===20&&x.cols===1&&x.i[1]===48&&x.i[2]===48&&x.i[0]<=24&&x.bAbove&&x.bLeft&&x.icon==='url('&&x.sw===x.iw&&x.hidden==='true')&&![P,M,S].some(x=>x.e.length);
       ok(g, `v444 글 목록 그림 카드 실측 — 1264 세 칸 · 첫 줄 위 끝 ${P.tops.join('/')} · 띠 ${P.thW}=${P.liW}×${P.thH} / 390 · 320 아이콘 칸 ${M.i[1]}×${M.i[2]} 왼쪽 · 핵심 말 제목 위 · 넘침 없음`, JSON.stringify(r444));
+    }
+    // v445 — 비교 탭 「내 예산에 맞는 실거래」 실측(합성 실거래 · 가짜 지도): 390 밝게 · 1264 다크 · 320 밝게
+    //   빈 비교함 → 홈 대표 거래와 같은 줄 1~3개 · 알약만 보임(앞말 글자 0) · PC 단추 200 칸 오른쪽 / 휴대폰 단추 줄 폭 · 다크는 카드 바탕이 흰색 아님
+    //   첫 줄 담기 → 비교함 1곳 · 첫 단추 눌림 · 줄 그대로 / 3곳 채우면 칸 없음 · 칸을 그릴 때 실거래 조회 0(담은 뒤 그 구 12개월 조회는 v444부터 있던 비교함 동작)
+    {
+      const r445=[];
+      for(const [w,scheme] of [[390,'light'],[1264,'dark'],[320,'light']]){
+        const c=await browser.newContext({viewport:{width:w,height:900},isMobile:w<960,hasTouch:w<960,colorScheme:scheme});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        let calls=0;
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='oapi.map.naver.com')return route.fulfill({contentType:'text/javascript',body:FAKE_NAVER_338});if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){calls++;return route.fulfill({json:{ok:true,items:[0,1,2,3,4].map(i=>({name:'검증단지'+i,dong:'검증동',jibun:String(i),areaM2:84,amountMan:[21000,22000,23000,30000,90000][i],buildYear:2015,floor:5,y:2026,m:11,d:1+i})),total:5}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{try{localStorage.removeItem('yk-compare-v1')}catch(x){}Object.assign(S,{cash:20000,income:7000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(600);
+        await q.evaluate(()=>{window.yk208Navigate('compare');scrollTo(0,0);}); await q.waitForTimeout(700);
+        const before=calls;
+        const a=await q.evaluate(()=>{const box=document.querySelector('#cmpBody .cmp445');const want=(window.__ykHeroRows(DEAL.lastPrice)||[]).map(x=>x.name);
+          if(!box)return {box:false,want};const R=x=>x.getBoundingClientRect();const lis=[...box.querySelectorAll('li')];
+          return {box:true,want,names:lis.map(l=>l.querySelector('.c445-nm').textContent),btn:lis.map(l=>{const b=l.querySelector('.cmp-btn');return b?b.getAttribute('aria-pressed'):'none';}),
+            chip:lis.map(l=>{const g=l.querySelector('.c445-gap'),d=g&&g.querySelector('.budget-delta');return [g?getComputedStyle(g).fontSize:'',d?getComputedStyle(d).fontSize:'',d?d.textContent:''];}),
+            liW:Math.round(R(lis[0]).width),bW:Math.round(R(lis[0].querySelector('.cmp-btn')).width),bL:Math.round(R(lis[0].querySelector('.cmp-btn')).left),aR:Math.round(R(lis[0].querySelector('.c445-amt')).right),
+            bg:getComputedStyle(box).backgroundColor,h3:box.querySelector('h3').textContent,sw:document.documentElement.scrollWidth,iw:innerWidth};});
+        const c0=calls-before;   /* 칸을 그릴 때 새 조회 없음(담은 뒤 그 구 12개월 조회는 v444부터 있던 비교함 동작) */
+        let b={},d={};
+        if(a.box){ await q.locator('#cmpBody .cmp445 li:nth-child(1) .cmp-btn').click(); await q.waitForTimeout(500);
+          b=await q.evaluate(()=>({n:cmpLoad().length,picks:document.querySelectorAll('#cmpBody .cmp445 li').length,pressed:[...document.querySelectorAll('#cmpBody .cmp445 .cmp-btn')].map(x=>x.getAttribute('aria-pressed'))}));
+          for(let i=0;i<4&&await q.evaluate(()=>cmpLoad().length<CMP_MAX);i++){ const nb=q.locator('#cmpBody .cmp445 .cmp-btn[aria-pressed="false"]').first(); if(!await nb.count())break; await nb.click(); await q.waitForTimeout(400); }
+          d=await q.evaluate(()=>({n:cmpLoad().length,box:!!document.querySelector('#cmpBody .cmp445')})); }
+        r445.push({w,scheme,a,b,d,calls:c0,e:e.slice(0,2)}); await c.close();
+      }
+      const g=r445.every(({w,scheme,a,b,d,calls,e})=>a.box&&a.want.length>=1&&a.want.length<=3&&JSON.stringify(a.names)===JSON.stringify(a.want)&&a.h3==='내 예산에 맞는 실거래'&&a.btn.every(x=>x==='false')
+        &&a.chip.every(([g0,d0,t])=>g0==='0px'&&d0==='13px'&&/^\d[\d,억천만원 ]*(낮음|같음)$/.test(t))
+        &&(w>=960?(a.bW===200&&a.bL>a.aR):(Math.abs(a.bW-a.liW)<=1))&&(scheme==='dark'?a.bg!=='rgb(255, 255, 255)':a.bg==='rgb(255, 255, 255)')&&a.sw===a.iw
+        &&b.n===1&&b.picks===a.want.length&&b.pressed[0]==='true'&&b.pressed.slice(1).every(x=>x==='false')
+        &&(a.want.length>=3?(d.n===3&&!d.box):true)&&calls===0&&!e.length);
+      ok(g, `v445 비교 탭 「내 예산에 맞는 실거래」 실측(합성 실거래) — 빈 비교함에 홈과 같은 ${r445.map(r=>r.a.want&&r.a.want.length).join('/')}줄 · 알약만 · 1264 단추 ${r445[1].a.bW}px 오른쪽 · 다크 카드 ${r445[1].a.bg} · 담으면 줄 유지 · 3곳이면 칸 없음 · 칸 그릴 때 조회 0`, JSON.stringify(r445));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
