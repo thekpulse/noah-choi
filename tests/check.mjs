@@ -1626,6 +1626,29 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/href="[^"]*\.html"/.test(bar)) bad.push('.html 링크');
   ok(!bad.length, 'v447 PC 첫 화면 머리줄 메뉴 — 첫 화면 · 1025 이상에서만 계산 방법 · 글 목록 · 소개·문의(확장자 없는 주소 · 안내 페이지와 같은 이름) · v399 탭과 같은 글자 · 입력 · 결과 · 휴대폰 숨김 · 다크 앞', bad.join(', '));
 }
+// 134) v448 — 결과 화면 등장 연출(오너 선택 2026-12-09): 새 결과일 때만 홈 탭에서 숫자 떠오름 · 카드 차례 · 막대 채움 — 카운트업은 하지 않음(rollUpWon animate=false 결정 유지)
+//      움직이는 것은 opacity · transform · clip-path뿐 · 움직임 줄이기면 끔 · 누르면 끝 상태 · 1초 안 · showResult 감싸기 · 조회 · 기록 없음 · 다크 앞
+{
+  const st = ((html.match(/<style id="v448-result-reveal">[\s\S]*?<\/style>/) || [])[0] || '');
+  const sc = ((html.match(/<script id="v448-result-reveal">[\s\S]*?<\/script>/) || [])[0] || '');
+  const sx = st.replace(/\/\*[\s\S]*?\*\//g, ''), cx = sc.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<style id="v448-result-reveal">') > html.indexOf('<style id="v447-site-nav">') && html.indexOf('<script id="v448-result-reveal">') > html.indexOf('<style id="v448-result-reveal">') && html.indexOf('<script id="v448-result-reveal">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v447 뒤 · 다크 앞)');
+  if (!/function rollUpWon\(el, target, animate\)\{\s*animate = false; \/\/ Show financial totals immediately; avoid transient inconsistent amounts\./.test(html)) bad.push('카운트업 끔(rollUpWon) 유지');
+  if (/money-part|money-unit/.test(sx)) bad.push('억 · 만원을 따로 움직이지 않음(한 덩어리)');
+  if (/textContent\s*=|innerHTML\s*=|nodeValue\s*=|richWon|formatWon|toLocaleString/.test(cx)) bad.push('숫자 글자를 쓰지 않음(카운트업 없음)');
+  const kf = (sx.match(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g) || []).join('');
+  const props = [...kf.matchAll(/([a-z-]+)\s*:/g)].map(m => m[1]).filter(p => !['from', 'to'].includes(p));
+  if ((kf.match(/@keyframes/g) || []).length !== 3 || props.some(p => !['opacity', 'transform', 'clip-path'].includes(p))) bad.push('움직이는 속성은 opacity · transform · clip-path뿐');
+  if (!/@media \(prefers-reduced-motion:reduce\)\{[^}]*animation:none!important\}/.test(sx) || !/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/.test(cx)) bad.push('움직임 줄이기면 끔');
+  if (!/for\(const ev of \['pointerdown','keydown'\]\)document\.addEventListener\(ev,\(\)=>\{if\(timer\)stop\(\);\},true\);/.test(cx)) bad.push('누르면 끝 상태');
+  if (!/timer=setTimeout\(stop,1000\)/.test(cx) || [...sx.matchAll(/(\d+)ms/g)].some(m => +m[1] > 600)) bad.push('1초 안');
+  if (!/const orig=window\.showResult;\s*window\.showResult=function\(\)\{[\s\S]*?const r=orig\.apply\(this,arguments\);[\s\S]*?return r;\s*\};/.test(cx)) bad.push('showResult 감싸기');
+  if (!/if\(!was\|\|priceText\(\)!==before\)play\(\);/.test(cx) || !/!shown\(\)\)return;/.test(cx)) bad.push('새 결과 · 홈 탭에서만');
+  if (/fetch\(|apiFetch|XMLHttpRequest|gtag\(|\btr\(|track\(|localStorage/.test(cx)) bad.push('조회 · 기록 없음');
+  if (/<style[\s>]/.test(sc)) bad.push('스크립트 안 「<style」 글자');
+  ok(!bad.length, 'v448 결과 화면 등장 연출 — 새 결과 · 홈 탭에서만 숫자 떠오름 · 카드 차례 · 막대 채움 · 카운트업 없음(최종 금액만 보임) · opacity · transform · clip-path뿐 · 움직임 줄이기 끔 · 누르면 끝 · 1초 안 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3603,6 +3626,32 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       const pc=r=>r.w>=1025;
       const bad=r447.filter(r=>!r.home||r.e||r.entry!==0||(pc(r)?!(r.home.n===3&&r.home.names==='계산 방법>/guide,글 목록>/articles,소개·문의>/about'&&Math.abs(r.home.right-r.home.startRight)<=2&&r.home.dy<=2&&r.home.sw<=r.home.iw&&r.back===3&&(r.scheme==='dark'||r.home.col==='rgb(70, 82, 98)')):r.home.n!==0));
       ok(!bad.length, `v447 PC 첫 화면 머리줄 메뉴 실측 — 1264 · 1025 첫 화면 세 링크(오른쪽 끝 ${r447[0].home&&r447[0].home.right} = 시작 단추 ${r447[0].home&&r447[0].home.startRight}) · 입력 화면 숨김 · 처음 화면으로 오면 다시 보임 · 1024 · 390 숨김 · 다크 · 오류 없음`, JSON.stringify(r447));
+    }
+    // v448 — 결과 화면 등장 연출 실측(390 · 1264 · 390 움직임 줄이기): 매 프레임 예상 집값 글자 기록 → 「—」 또는 최종 금액뿐(중간 금액 0)
+    //   연출 중 숫자 · 둘째 카드 투명도가 0에서 1로 · 1.1초 뒤 연출 끝 · 움직임 줄이기면 연출 없음 · 조건 바꿔 집값이 달라지면 다시 · 누르면 바로 끝 · 탭을 오가면 연출 없음  (v447: 연출 없음)
+    {
+      const r448=[];
+      for(const [w,rm] of [[390,'no-preference'],[1264,'no-preference'],[390,'reduce']]){
+        const c=await browser.newContext({viewport:{width:w,height:844},reducedMotion:rm});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready); await q.waitForTimeout(300);
+        await q.evaluate(()=>{window.__rv=[];Object.assign(S,{cash:30000,income:8000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});const t0=performance.now();showResult(false);
+          (function tick(){const p=document.getElementById('easyPrice'),mp=p,cards=[...document.getElementById('viewAnswer').children].filter(x=>x.tagName!=='HEADER'&&x.getClientRects().length);
+            window.__rv.push({txt:p?p.textContent:'',on:document.getElementById('viewAnswer').classList.contains('rv448-on'),op:mp?+getComputedStyle(mp).opacity:1,c2:cards[1]?+getComputedStyle(cards[1]).opacity:1});if(performance.now()-t0<1100)requestAnimationFrame(tick);})();});
+        await q.waitForTimeout(1250);
+        const log=await q.evaluate(()=>window.__rv), fin=await q.evaluate(()=>document.getElementById('easyPrice').textContent), endOn=await q.evaluate(()=>document.getElementById('viewAnswer').classList.contains('rv448-on'));
+        const texts=[...new Set(log.map(l=>l.txt))].filter(t=>t!==fin&&t!=='—');
+        const a={w,rm,frames:log.length,others:texts,on:log.filter(l=>l.on).length,minOp:Math.min(...log.map(l=>l.op)),minC2:Math.min(...log.map(l=>l.c2)),endOn,e:e.length};
+        if(rm==='no-preference'){
+          await q.evaluate(()=>{S.cash=25000;S.lockedPrice=null;showResult(true);}); await q.waitForTimeout(80); a.again=await q.evaluate(()=>document.getElementById('viewAnswer').classList.contains('rv448-on'));
+          await q.mouse.click(5,400); a.afterTap=await q.evaluate(()=>document.getElementById('viewAnswer').classList.contains('rv448-on'));
+          await q.evaluate(()=>window.yk208Navigate('deals')); await q.waitForTimeout(200); await q.evaluate(()=>window.yk208Navigate('home')); await q.waitForTimeout(80); a.tabBack=await q.evaluate(()=>document.getElementById('viewAnswer').classList.contains('rv448-on'));
+        }
+        r448.push(a); await c.close();
+      }
+      const bad=r448.filter(r=>r.e||r.others.length||r.endOn||(r.rm==='reduce'?(r.on!==0||r.minOp<1||r.minC2<1):!(r.on>=10&&r.minOp<0.2&&r.minC2<0.2&&r.again===true&&r.afterTap===false&&r.tabBack===false)));
+      ok(!bad.length, `v448 결과 화면 등장 연출 실측 — 매 프레임 집값 글자는 「—」 · 최종 금액뿐(중간 금액 ${r448.map(r=>r.others.length).join('/')}개) · 연출 ${r448[0].on}프레임 · 1.25초 뒤 끝 · 움직임 줄이기 연출 0 · 집값 바뀌면 다시 · 누르면 끝 · 탭 오가면 없음`, JSON.stringify(r448));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
