@@ -1649,6 +1649,54 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/<style[\s>]/.test(sc)) bad.push('스크립트 안 「<style」 글자');
   ok(!bad.length, 'v448 결과 화면 등장 연출 — 새 결과 · 홈 탭에서만 숫자 떠오름 · 카드 차례 · 막대 채움 · 카운트업 없음(최종 금액만 보임) · opacity · transform · clip-path뿐 · 움직임 줄이기 끔 · 누르면 끝 · 1초 안 · 다크 앞', bad.join(', '));
 }
+// 135) v449 — 차트 톤 개편(오너 2026-12-13 「차트는 좀 더 진하거나 화려하게 · 애니메이션」 · 참고 화면 「이런 느낌」 · 시안 승인 「나머지 부분들도 적용해봐 전체적으로」)
+//      거래가 흐름: 바닥 월 거래 건수 막대 · 최고/최저 · 고른 달 말풍선(원래 함수 감싸기만) · 자금/지출 막대 20px 그러데이션 · 분포 막대 공용 그러데이션 · 비교 추이 선 4
+//      움직이는 것은 opacity · transform · clip-path뿐 · 움직임 줄이기 끔 · 누르면 끝 · 카운트업 없음 · 조회 · 기록 없음 · 다크 앞 · 막대 그러데이션에 범례 점 색
+{
+  const st = ((html.match(/<style id="v449-chart-tone">[\s\S]*?<\/style>/) || [])[0] || '');
+  const sc = ((html.match(/<script id="v449-chart-tone">[\s\S]*?<\/script>/) || [])[0] || '');
+  const sx = st.replace(/\/\*[\s\S]*?\*\//g, ''), cx = sc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<style id="v449-chart-tone">') > html.indexOf('<script id="v448-result-reveal">') && html.indexOf('<script id="v449-chart-tone">') > html.indexOf('<style id="v449-chart-tone">') && html.indexOf('<script id="v449-chart-tone">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v448 뒤 · 다크 앞)');
+  if (!/function rollUpWon\(el, target, animate\)\{\s*animate = false; \/\/ Show financial totals immediately; avoid transient inconsistent amounts\./.test(html)) bad.push('카운트업 끔(rollUpWon) 유지');
+  for (const f of ['trendChartHtml', 'trendBodyHtml', 'trendSelect', 'trendPaint']) {
+    if (!new RegExp('const orig\\w*=window\\.' + f + ';\\s*window\\.' + f + '=function\\([^)]*\\)\\{[\\s\\S]*?orig\\w*\\.apply\\(this,arguments\\)').test(cx)) bad.push(f + ' 감싸기');
+    if (!new RegExp('\\nfunction ' + f + '\\(').test(html)) bad.push(f + ' 원래 함수 그대로');
+  }
+  if (!/<linearGradient id="v449-bar"/.test(cx) || !/<linearGradient id="v449-area"/.test(cx) || !/fill:url\(#v449-bar\)/.test(sx) || !/fill:url\(#v449-area\)/.test(sx)) bad.push('공용 그러데이션 그림');
+  if (!/tr-vol449/.test(cx) || !/'최고 '/.test(cx) || !/'최저 '/.test(cx) || !/class="tr-tip449"/.test(cx) || !/월 거래 건수/.test(cx)) bad.push('거래 건수 막대 · 최고/최저 · 말풍선 · 범례');
+  if (!/trendWon\(r\.median\)/.test(cx) || !/trendYm\(r\.ymd\)/.test(cx) || !/'조회 실패'/.test(cx) || !/'거래 없음'/.test(cx)) bad.push('말풍선 = 위 큰 글자와 같은 값(조회 실패 · 거래 없음 그대로)');
+  if (!/\.f-bar\{height:20px!important/.test(sx) || !/\.f-bar i\{height:20px!important;border-radius:var\(--r-pill\)/.test(sx)) bad.push('자금 · 지출 막대 20px 둥근 조각');
+  if (!/\.ct-view \.ct-line\{stroke-width:4;/.test(sx) || !/\.dealbox \.tr-line\{stroke:#2458FF;stroke-width:4;/.test(sx)) bad.push('선 굵기 4');
+  const kf = (sx.match(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g) || []).join('');
+  const props = [...kf.matchAll(/([a-z-]+)\s*:/g)].map(m => m[1]).filter(p => !['from', 'to'].includes(p));
+  if ((kf.match(/@keyframes/g) || []).length !== 3 || props.some(p => !['opacity', 'transform', 'clip-path'].includes(p))) bad.push('움직이는 속성은 opacity · transform · clip-path뿐');
+  if (!/@media \(prefers-reduced-motion:reduce\)\{[^}]*animation:none!important\}/.test(sx) || !/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/.test(cx) || !/if\(reduce\(\)\|\|!el\)return;/.test(cx)) bad.push('움직임 줄이기면 끔');
+  if (!/for\(const ev of \['pointerdown','keydown'\]\)document\.addEventListener\(ev,endAll,true\);/.test(cx)) bad.push('누르면 끝 상태');
+  if ([...sx.matchAll(/(\d+)ms/g)].some(m => +m[1] > 700) || [...cx.matchAll(/play\([^)]*,(\d+)\)/g)].some(m => +m[1] > 1200)) bad.push('1.2초 안');
+  if (/fetch\(|apiFetch|XMLHttpRequest|gtag\(|track\(|localStorage|formatWon|rollUpWon/.test(cx)) bad.push('조회 · 기록 · 다른 금액 글자 없음');
+  if (/<style[\s>]/.test(sc)) bad.push('스크립트 안 「<style」 글자');
+  if (/font-size:(?!var\(--t)/.test(sx)) bad.push('글자 크기는 스케일 변수');
+  if (!/\.f-bar \.c\{background:linear-gradient\([^)]*#2458FF/.test(sx) || !/\.f-bar \.l\{background:linear-gradient\([^)]*#93AEFF/.test(sx) || !/\.f-bar \.p\{background:linear-gradient\([^)]*#E5486A/.test(sx) || !/\.f-bar \.x\{background:linear-gradient\([^)]*#F6B3C2/.test(sx)) bad.push('막대 그러데이션 안에 범례 점 색(v404 · v415)');
+  ok(!bad.length, 'v449 차트 톤 개편 — 거래가 흐름 말풍선 · 월 거래 건수 막대 · 최고/최저(원래 함수 감싸기) · 자금/지출 막대 20px 그러데이션 · 분포 막대 공용 그러데이션 · 선 4 · opacity · transform · clip-path뿐 · 움직임 줄이기 끔 · 누르면 끝 · 카운트업 없음 · 다크 앞', bad.join(', '));
+}
+// 136) v450 — 정갈한 화면(오너 시안 선택 2026-12-13 「이대로 v450 만들기 (권장)」 · 「정갈하면서 깔끔한 느낌 · 이모티콘을 빼란 소린 아냐」):
+//      금액 칩 면 → 글자만 · 회색 면 단추 → 흰 바탕 + 1px 선 · 담김 2px 테 → 1px 옅은 선 · 비교 탭 제목 초점 테두리 없음 · ※ 안내 #5F6B7D
+//      아이콘 · 문구 · 글자 크기 · 배치는 그대로(스타일만 · 숨김 없음) · 다크 앞
+{
+  const st = ((html.match(/<style id="v450-clean">[\s\S]*?<\/style>/) || [])[0] || '');
+  const sx = st.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !(html.indexOf('<style id="v450-clean">') > html.indexOf('<script id="v449-chart-tone">') && html.indexOf('<style id="v450-clean">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v449 뒤 · 다크 앞)');
+  if (/<script id="v450/.test(html)) bad.push('스크립트 없음(스타일만)');
+  if (!/:is\(\.budget-delta,\.cmp-pill,li strong\.is-within\)\{background:none!important;padding-left:0!important;padding-right:0!important;box-shadow:none!important\}/.test(sx)) bad.push('금액 칩 면 → 글자만');
+  if (!/:is\(#reachGo408,\.cmp-btn,\.cmp-naver,\.dd-region\)\{background:#fff!important;border:1px solid #D6DFEC!important;box-shadow:none!important\}/.test(sx)) bad.push('회색 면 단추 → 흰 바탕 + 1px 선');
+  if (!/\.cmp-btn\[aria-pressed="true"\]:not\(#y450k\)\{background:#F4F7FF!important;border-color:#C9D6FF!important;box-shadow:none!important\}/.test(sx)) bad.push('담김 1px 옅은 선');
+  if (!/#cmpTitle:focus\{outline:none!important\}/.test(sx)) bad.push('비교 탭 제목 초점 테두리 없음');
+  if (!/#cmpSheet \.cmp-note\{color:#5F6B7D!important\}/.test(sx)) bad.push('※ 안내 #5F6B7D');
+  if (/font-size|display:none|visibility|content:|width:|height:/.test(sx)) bad.push('글자 크기 · 숨김 · 크기 · 글자 바꾸지 않음');
+  ok(!bad.length, 'v450 정갈한 화면 — 금액 칩 글자만 · 회색 단추 흰 바탕 + 1px 선 · 담김 1px 옅은 선 · 비교 탭 제목 초점 테두리 없음 · ※ 안내 #5F6B7D · 스타일만(아이콘 · 문구 · 크기 그대로) · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3008,7 +3056,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(400);
         bad.push(...await noLine('#fundingOverview, #payTile, #easyMarket, #more341, #outSave, #outCopy, #v208Nav'));
         const nav=await q.evaluate(()=>getComputedStyle(document.getElementById('v208Nav')).boxShadow);
-        await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(400); bad.push(...await noLine('#viewDeals .deal-budget, #dealList, #dealFilterBtn, #dealMore, #viewDeals .dd-region'));
+        await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(400); bad.push(...await noLine('#viewDeals .deal-budget, #dealList, #dealFilterBtn, #dealMore'));   /* v450 — 지역 변경(.dd-region)은 오너 시안 선택 「지역 변경 단추도 같은 규칙」으로 흰 바탕 + 1px #D6DFEC 선 → 이 목록에서 뺌(잠금 136 · v450 실측이 선 1px을 잠금) */
         await q.evaluate(()=>window.yk208Navigate('compare')); await q.waitForTimeout(350); bad.push(...await noLine('#app .v208-empty'));
         const W='rgb(241, 244, 248)';
         ok(bg.every(c=>c===W) && ls===-0.03 && !bad.length && fld===W && /rgb\(36, 88, 255\) 0px 0px 0px 2px inset/.test(foc) && /\|none\|rgba\(0, 0, 0, 0\)$/.test(foc) && chip[0]==='rgb(230, 235, 243)' /* v414 — 카드 · 시트 안 칩 면 #F1F4F8 → #E6EBF3(흰 바탕과 대비 1.10 → 1.20 · 선 없이 면은 그대로) */ && chip[1]==='rgb(237, 242, 255)' && (width>=960 || /rgba\(16, 24, 40, 0\.1\) 0px 8px 24px/.test(nav)) && !e390.length,
@@ -3653,6 +3701,87 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       const bad=r448.filter(r=>r.e||r.others.length||r.endOn||(r.rm==='reduce'?(r.on!==0||r.minOp<1||r.minC2<1):!(r.on>=10&&r.minOp<0.2&&r.minC2<0.2&&r.again===true&&r.afterTap===false&&r.tabBack===false)));
       ok(!bad.length, `v448 결과 화면 등장 연출 실측 — 매 프레임 집값 글자는 「—」 · 최종 금액뿐(중간 금액 ${r448.map(r=>r.others.length).join('/')}개) · 연출 ${r448[0].on}프레임 · 1.25초 뒤 끝 · 움직임 줄이기 연출 0 · 집값 바뀌면 다시 · 누르면 끝 · 탭 오가면 없음`, JSON.stringify(r448));
     }
+    // v449 — 차트 톤 개편 실측(390 밝게 · 1264 밝게 · 390 다크 · 390 움직임 줄이기, 합성 실거래 — 달마다 건수 · 금액이 다름):
+    //   거래가 흐름을 열면 말풍선 글자 = 위 큰 글자(월 · 중간값) · 말풍선이 차트 칸 안 · 거래 건수 막대 수 = 거래 있는 달 수 · 강조 막대 = 고른 달
+    //   최고/최저 = 월 중간값 최대/최소 · 왼쪽 화살표 8번 → 말풍선 · 강조 막대가 따라감 · 선 굵기 4 · 자금 막대 20px · 미니 분포 막대 = 공용 그러데이션
+    //   화면에 들어오면 미니 분포 막대가 솟음(움직임 줄이기면 없음) · 누르면 끝 · 페이지 오류 없음  (v448: 말풍선 · 막대 없음)
+    {
+      const r449=[];
+      const base=[33000,34000,33500,35000,36500,36000,38000,39500,41000,40000,42500,41500,43000,44500,43500,45000,47000,46000,48500,47500,49000,48000,50500,49500];
+      for(const [w,scheme,rm] of [[390,'light','no-preference'],[1264,'light','no-preference'],[390,'dark','no-preference'],[390,'light','reduce']]){
+        const c=await browser.newContext({viewport:{width:w,height:844},colorScheme:scheme,reducedMotion:rm});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){const ymd=+u.searchParams.get('ymd'),y=Math.floor(ymd/100),m=ymd%100,i=(((y-2024)*12+m)%24+24)%24,n=[1,2,0,3,1,2,1,0,2,3,1,2,2,1,0,1,3,2,1,2,1,1,2,1][i],items=[];
+            for(let k=0;k<n;k++)items.push({name:'합성단지',dong:'합성동',jibun:'1',areaM2:84,amountMan:base[i]+k*600-300,buildYear:2012,floor:3+k*4,y,m,d:5+k*9});
+            items.push({name:'다른단지',dong:'합성동',jibun:'9',areaM2:59,amountMan:30000,buildYear:2015,floor:5,y,m,d:3});
+            return route.fulfill({json:{ok:true,items,total:items.length}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready); await q.waitForTimeout(300);
+        await q.evaluate(()=>{window.__rise449=0;new MutationObserver(ms=>{for(const x of ms)if(x.target.classList&&x.target.classList.contains('v449-rise'))window.__rise449++;}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+          Object.assign(S,{cash:30000,income:8000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(600);
+        const a={w,scheme,rm};
+        a.fbar=await q.evaluate(()=>{const b=document.querySelector('#fundingOverview .flow358 .f-bar');return b?Math.round(b.getBoundingClientRect().height):0;});
+        await q.evaluate(()=>{const m=document.getElementById('mini363');if(m)m.scrollIntoView({block:'center'});}); await q.waitForTimeout(120);
+        a.rise=await q.evaluate(()=>window.__rise449>0);
+        a.miniFill=await q.evaluate(()=>{const r=document.querySelector('#mini363 svg rect[data-seg380="mu"]');return r?getComputedStyle(r).fill:'';});
+        await q.mouse.click(5,5); a.riseAfterTap=await q.evaluate(()=>!!document.querySelector('.v449-rise'));
+        await q.evaluate(()=>{const host=document.createElement('div');host.id='tr449';host.className='costbox dealbox open';host.innerHTML=trendBlockHtml({lawd:'11590',name:'합성단지',dong:'합성동',areaM2:84});document.getElementById('viewAnswer').prepend(host);});
+        await q.locator('#tr449 [data-trend-open]').click(); await q.waitForSelector('#tr449 .tr-plot',{timeout:8000}).catch(()=>{}); await q.waitForTimeout(150);
+        a.draw=await q.evaluate(()=>{const s=document.querySelector('#tr449 .tr-svg');return !!s&&s.classList.contains('v449-draw');});
+        await q.waitForTimeout(1200);
+        const m=()=>q.evaluate(()=>{const box=document.getElementById('tr449'),plot=box.querySelector('.tr-plot'),tip=box.querySelector('.tr-tip449');if(!plot||!tip)return null;
+          const key=box.querySelector('.trend').getAttribute('data-trend-key'),st=TREND.view.get(key),snap=TREND.snap.get(key),series=trendSeries(trendMonthsFor(key,st.span),snap,st.area);
+          const meds=series.rows.filter(r=>r.median!=null).map(r=>r.median),p=plot.getBoundingClientRect(),t=tip.getBoundingClientRect(),hd=box.querySelector('.tr-headline');
+          const on=[...box.querySelectorAll('.tr-vol449.on')].map(v=>+v.getAttribute('data-i')),mm=[...box.querySelectorAll('.tr-mm449')].map(s=>({c:s.className,t:s.textContent,h:s.hidden}));
+          return {tip:tip.textContent,head:hd.querySelector('p').firstChild.textContent.trim()+' · '+hd.querySelector('strong').textContent+hd.querySelector('small').textContent.replace('거래 ',''),
+            inside:t.left>=p.left-1&&t.right<=p.right+1,vols:box.querySelectorAll('.tr-vol449').length,months:series.rows.filter(r=>r.deals.length).length,sel:st.sel==null?trendDefaultSel(series):st.sel,on,
+            hi:trendWon(Math.max(...meds)).replace(/원$/,''),lo:trendWon(Math.min(...meds)).replace(/원$/,''),mm,
+            line:getComputedStyle(box.querySelector('.tr-line')).strokeWidth,legend:/월 거래 건수/.test(box.querySelector('.tr-legend').textContent)};});
+        a.t0=await m();
+        await q.locator('#tr449 [data-trend-plot]').focus(); for(let k=0;k<8;k++)await q.keyboard.press('ArrowLeft'); await q.waitForTimeout(150);
+        a.t1=await m(); a.e=e.length; r449.push(a); await c.close();
+      }
+      const tOk=t=>t&&t.tip===t.head&&t.inside&&t.vols===t.months&&t.vols>0&&t.on.length===1&&t.on[0]===t.sel&&t.line==='4px'&&t.legend
+        &&t.mm.some(x=>/hi/.test(x.c)&&x.t==='최고 '+t.hi)&&t.mm.some(x=>/lo/.test(x.c)&&x.t==='최저 '+t.lo);
+      const bad=r449.filter(r=>r.e||r.fbar!==20||!/v449-bar/.test(r.miniFill)||r.riseAfterTap||!tOk(r.t0)||!tOk(r.t1)||r.t1.sel!==r.t0.sel-8||(r.rm==='reduce'?(r.rise||r.draw):!(r.rise&&r.draw)));
+      ok(!bad.length, `v449 차트 톤 개편 실측(합성 실거래) — 말풍선 「${r449[0].t1&&r449[0].t1.tip}」 = 위 큰 글자 · 칸 안 · 거래 건수 막대 ${r449[0].t0&&r449[0].t0.vols}개 = 거래 있는 달 · 고른 달 강조 · 최고/최저 · 화살표로 따라감 · 선 4 · 자금 막대 20px · 미니 분포 그러데이션 · 솟음/펼침(움직임 줄이기 없음) · 누르면 끝 · 390/1264/다크 오류 없음`, JSON.stringify(r449));
+    }
+    // v450 — 정갈한 화면 실측(390 밝게 · 1264 밝게 · 390 다크, 합성 실거래 · 비교함 1곳): 보이는 금액 칩 면 없음(투명) ·
+    //   서울 25개 구 보기 · 비교함에 담기 · 네이버 · 지역 변경 = 흰 바탕(다크는 어두운 면) + 선 1px · 담김 = #F4F7FF(다크는 어두운 파랑) · 안쪽 테 없음 ·
+    //   비교 탭으로 가면 제목에 초점이 가도 테두리 없음 · 칩 글자 대비 4.5 이상 · 페이지 오류 없음  (v449: 칩 면 #EDF2FF · 단추 #E6EBF3 · 담김 2px 테 · 제목 검은 테)
+    {
+      const r450=[];
+      const lum=c=>{const m=String(c).match(/[\d.]+/g)||[0,0,0];const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(+m[0])+0.7152*f(+m[1])+0.0722*f(+m[2]);};
+      const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+      for(const [w,scheme] of [[390,'light'],[1264,'light'],[390,'dark']]){
+        const c=await browser.newContext({viewport:{width:w,height:844},colorScheme:scheme});const q=await c.newPage();const e=[];q.on('pageerror',x=>e.push(x.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price')return route.fulfill({json:{ok:true,items:[0,1,2,3].map(i=>({name:'합성단지'+i,dong:'합성동',jibun:String(i),areaM2:84,amountMan:36000+i*1000,buildYear:2010,floor:5,y:2026,m:11,d:1+i})),total:4}});
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready); await q.waitForTimeout(300);
+        await q.evaluate(()=>{Object.assign(S,{cash:30000,income:8000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);cmpStore([{name:'합성단지3',dong:'합성동',lawd:'11590',areaM2:84,amountMan:39000,y:2026,m:11,d:3}].map(cmpSnap));cmpSync();});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(900);
+        const m=()=>q.evaluate(()=>{const vis=s=>[...document.querySelectorAll(s)].filter(x=>x.getClientRects().length);
+          const bgOf=x=>{let n=x;while(n){const b=getComputedStyle(n).backgroundColor;if(b!=='rgba(0, 0, 0, 0)'&&!/, 0\)$/.test(b))return b;n=n.parentElement;}return 'rgb(255, 255, 255)';};
+          return {chips:vis('.budget-delta,.cmp-pill,li strong.is-within').map(x=>({bg:getComputedStyle(x).backgroundColor,col:getComputedStyle(x).color,under:bgOf(x.parentElement)})),
+            btns:vis('#reachGo408,.cmp-btn:not([aria-pressed="true"]),.cmp-naver,.dd-region').map(x=>{const s=getComputedStyle(x);return {id:x.id||x.className,bg:s.backgroundColor,bw:s.borderTopWidth,bs:s.boxShadow};}),
+            on:vis('.cmp-btn[aria-pressed="true"]').map(x=>{const s=getComputedStyle(x);return {bg:s.backgroundColor,bs:s.boxShadow,bw:s.borderTopWidth};})};});
+        const home=await m();
+        await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(900); const map=await m();
+        await q.evaluate(()=>window.yk208Navigate('compare')); await q.waitForTimeout(900); const cmp=await m();
+        const title=await q.evaluate(()=>{const t=document.getElementById('cmpTitle');return {active:document.activeElement===t,outline:getComputedStyle(t).outlineStyle};});
+        r450.push({w,scheme,home,map,cmp,title,e:e.length}); await c.close();
+      }
+      const all=r=>[r.home,r.map,r.cmp];
+      const bad=r450.filter(r=>{const light=r.scheme==='light';const chips=all(r).flatMap(x=>x.chips),btns=all(r).flatMap(x=>x.btns),on=all(r).flatMap(x=>x.on);
+        return r.e||!chips.length||!btns.length||!on.length||chips.some(c=>c.bg!=='rgba(0, 0, 0, 0)'||cr(c.col,c.under)<4.5)
+          ||btns.some(b=>b.bw!=='1px'||b.bs!=='none'||(light?b.bg!=='rgb(255, 255, 255)':lum(b.bg)>0.1))
+          ||on.some(o=>o.bs!=='none'||o.bw!=='1px'||(light?o.bg!=='rgb(244, 247, 255)':lum(o.bg)>0.1))||!r.title.active||r.title.outline!=='none';});
+      ok(!bad.length, `v450 정갈한 화면 실측(합성 실거래) — 금액 칩 ${r450[0].home.chips.length+r450[0].map.chips.length+r450[0].cmp.chips.length}개 면 없음 · 대비 4.5+ · 단추 ${r450[0].home.btns.length+r450[0].map.btns.length+r450[0].cmp.btns.length}개 흰 바탕 + 1px 선 · 담김 옅은 면 · 비교 탭 제목 초점 테두리 없음 · 390/1264/다크 오류 없음`, JSON.stringify(r450).slice(0,3000));
+    }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
     {
@@ -4140,7 +4269,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         r412[scheme].err=e412.length; await c412.close();
       }
       const good=s=>s && s.lead==='radial-gradient|52px|url(' && s.sc==='true|0px' && s.top==='0px' && s.least && s.g==='28px|url(' && /\|700$/.test(s.pill) && s.nv==='20px|url(' && !s.err;
-      ok(good(r412.light) && good(r412.dark) && r412.light.pill.startsWith(/is-short/.test(r412.light.pillCls)?'rgb(255, 241, 234)':'rgb(237, 242, 255)'), 'v412 비교 탭 390px 밝게 · 다크 — 파란 요약 카드 + 동전 52 · 표 그림자(테두리 0) · 단지 머리 위 띠 0 · 현금 최소 칸 파란 테 · 묶음 머리 아이콘 28 · 여유 파랑 / 부족 주황 알약 · 네이버 돋보기 20', JSON.stringify(r412));
+      ok(good(r412.light) && good(r412.dark) && r412.light.pill.startsWith('rgba(0, 0, 0, 0)') && r412.light.pillTxt===(/is-short/.test(r412.light.pillCls)?'rgb(194, 65, 12)':'rgb(36, 88, 255)') /* v450 — 오너 시안 선택(12.13): 알약 면 → 글자만. 여유 파랑 / 부족 주황은 글자 색으로 잠금 */, 'v412 비교 탭 390px 밝게 · 다크 — 파란 요약 카드 + 동전 52 · 표 그림자(테두리 0) · 단지 머리 위 띠 0 · 현금 최소 칸 파란 테 · 묶음 머리 아이콘 28 · 여유 파랑 / 부족 주황 알약 · 네이버 돋보기 20', JSON.stringify(r412));
     }
     // v413 — 실측: ① 조회 실패 → 홈 대표 거래 자리표시 숨김 · 실거래 탭(지도 보기)에 「다시 불러오기」 → 누르면 다시 조회 / ② 성공 → 필터 칩 테 0 · 흰 바탕 · 비교함 담기 아이콘 · 네이버 돋보기 · 담아 둔 집 그림자 + 아이콘 36 · 부대비용 막대 회색 · 지도 상세 시트 단추 / ③ 다크 「금리가 달라지면」 글자 = 밝은 회색(파랑 아님)
     {
@@ -4181,8 +4310,8 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       }
       const f=res413.fail||{}, o=res413.ok||{}; const dk=(res413.dark||'').match(/\d+/g)||[];
       ok(f.hd && f.hd.hidden && f.hd.disp==='none' && f.vis==='rgb(36, 88, 255)' && f.more>=1 && !res413.failErr, 'v413 조회 실패 — 홈 대표 거래 자리표시 숨김 · 실거래 탭 지도 보기에서도 「다시 불러오기」 · 누르면 다시 조회', JSON.stringify(f));
-      ok(o.sh==='true|0px|36px' && o.bar==='rgb(229, 72, 106)' /* v415 — 부대비용 막대도 지출 로즈 레드(같은 개념 한 색) */ && /rgba\(0, 0, 0, 0\)\|rgb\(255, 255, 255\)/.test(o.chip) && o.cmp==='22px|url(|0px|none' && o.nv==='20px|url(' && o.go==='rgb(230, 235, 243)|0px' /* v414 — 카드 안 보조 단추 #E6EBF3 */ && !res413.okErr
-         && dk.length>=3 && +dk[0]>200 && +dk[1]>200 && Math.abs(+dk[2]-+dk[0])<40, 'v413 390px — 담아 둔 집 그림자 + 아이콘 36 · 부대비용 막대 로즈(v415) · 필터 칩 테 없음 흰 바탕 · 비교함 담기 아이콘(☆ 숨김) · 네이버 돋보기 · 지도 상세 시트 단추 회색 면 · 다크 「금리가 달라지면」 밝은 회색', JSON.stringify(res413));
+      ok(o.sh==='true|0px|36px' && o.bar==='rgb(229, 72, 106)' /* v415 — 부대비용 막대도 지출 로즈 레드(같은 개념 한 색) */ && /rgba\(0, 0, 0, 0\)\|rgb\(255, 255, 255\)/.test(o.chip) && o.cmp==='22px|url(|1px|none' /* v450 — 비교함 담기 흰 바탕 + 1px 선(오너 시안 선택) */ && o.nv==='20px|url(' && o.go==='rgb(230, 235, 243)|0px' /* v414 — 카드 안 보조 단추 #E6EBF3 */ && !res413.okErr
+         && dk.length>=3 && +dk[0]>200 && +dk[1]>200 && Math.abs(+dk[2]-+dk[0])<40, 'v413 390px — 담아 둔 집 그림자 + 아이콘 36 · 부대비용 막대 로즈(v415) · 필터 칩 테 없음 흰 바탕 · 비교함 담기 아이콘(☆ 숨김) · 네이버 돋보기 · 지도 상세 시트 단추 흰 바탕 + 1px 선(v450) · 다크 「금리가 달라지면」 밝은 회색', JSON.stringify(res413));
     }
     // v414 — 실측(390 밝게): 지역 비교 칩 · 지역 시트 비교 칩 고른 상태 = 파란 안쪽 테 2px / 카드 안 보조 단추 회색 면 / 지도 상세 시트 — 이 가격으로 사면 면 · 알약 · 막대 8px · 거래가 흐름 건수 줄 바꿈 / 같은 자리에 알약 4개 → 2 · 3번째는 위아래로 비키고 4번째는 숨김 · 서로 안 겹침
     {
@@ -4221,9 +4350,9 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       await c414.close();
       const SEL='rgb(36, 88, 255) 0px 0px 0px 2px inset';
       ok(r414.regOn.startsWith(SEL) && r414.regOn.endsWith('rgb(229, 237, 255)') && r414.regOff==='rgb(230, 235, 243)' && r414.sheet.startsWith(SEL) && r414.sheet.endsWith('rgb(230, 235, 243)')
-         && r414.af==='rgb(246, 248, 252)|0px' && r414.bd==='rgb(237, 242, 255)' && r414.wb==='8px' && r414.lb==='block' && r414.cb==='rgb(230, 235, 243)'
+         && r414.af==='rgb(246, 248, 252)|0px' && r414.bd==='rgba(0, 0, 0, 0)' /* v450 — 금액 알약 면 → 글자만 */ && r414.wb==='8px' && r414.lb==='block' && r414.cb==='rgb(255, 255, 255)' /* v450 — 카드 안 보조 단추 회색 면 → 흰 바탕 + 1px 선 */
          && r414.n>=4 && r414.vis===3 && r414.hid===r414.n-3 && r414.visCss>=r414.hid && r414.ov===0 && r414.after===0 && !e414.length,
-         'v414 390px — 지역 비교 칩 · 지역 시트 비교 칩 고른 상태 파란 테 2px · 안 고른 칩 회색 면 #E6EBF3 · 지도 상세 시트(면 · 알약 · 막대 8px · 건수 줄 바꿈 · 비교함 담기 회색 면) · 같은 자리에 알약 N개 → 3개(제자리 · 아래 · 위)만 두고 나머지 숨김 · 겹침 0 · 제자리면 숨김 없음', JSON.stringify(r414)+' '+e414.join('|'));
+         'v414 390px — 지역 비교 칩 · 지역 시트 비교 칩 고른 상태 파란 테 2px · 안 고른 칩 회색 면 #E6EBF3 · 지도 상세 시트(면 · 알약 · 막대 8px · 건수 줄 바꿈 · 비교함 담기 흰 바탕 + 1px 선(v450)) · 같은 자리에 알약 N개 → 3개(제자리 · 아래 · 위)만 두고 나머지 숨김 · 겹침 0 · 제자리면 숨김 없음', JSON.stringify(r414)+' '+e414.join('|'));
     }
     // v415 — 실측(390 터치 · 320 · 마우스 화면): ⑦ 1단계를 마치는 누름(무주택 · 지역을 나중에 「선택 완료」) 안에서 키보드 칸 초점 → 2단계 현금 칸 초점 · ✕로 닫으면 안 넘김 · 마우스 화면은 키보드 칸 안 씀
     //   ② 자금 · 지출 + 두 제목 밑 합계(같은 금액 = 총 필요 금액) ③ 지출 로즈 ⑤ 주담대 줄 단추 → 계산 기준 펼침/접힘 · 접힌 줄 감춤 ⑥ 「모두 쓰는 기준」 감춤 ④ 대표 거래 · 비교표 단지 머리 집 한 채 ① 비교표 알약 한 줄 · 「만」
