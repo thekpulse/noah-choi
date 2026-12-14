@@ -1697,6 +1697,23 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/font-size|display:none|visibility|content:|width:|height:/.test(sx)) bad.push('글자 크기 · 숨김 · 크기 · 글자 바꾸지 않음');
   ok(!bad.length, 'v450 정갈한 화면 — 금액 칩 글자만 · 회색 단추 흰 바탕 + 1px 선 · 담김 1px 옅은 선 · 비교 탭 제목 초점 테두리 없음 · ※ 안내 #5F6B7D · 스타일만(아이콘 · 문구 · 크기 그대로) · 다크 앞', bad.join(', '));
 }
+// 137) v451 — 겹침 · 잘림 정리(오너 아이폰 캡처 2026-12-14 · 「응」): ① 휴대폰 폭 아래 탭 불투명 흰색(반투명 .78 + 꺼진 흐림 → 뒤 글자가 비침)
+//      ② 휴대폰 실거래 지도 칸 높이 = 화면 - 머리줄(--v451-hb) · 지도 보기로 들어오면 지도 칸을 머리줄 아래로 · 「비교표 보기」 줄은 지도 오른쪽 위에 띄움
+//      ③ 코드가 옮긴 계산하기 초점(.v451-quiet)은 초점 테두리 없음 — Tab으로 온 초점은 그대로 · 다크 앞 · 조회/기록 없음
+{
+  const st = ((html.match(/<style id="v451-overlap">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sc = ((html.match(/<script id="v451-overlap">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<style id="v451-overlap">') > html.indexOf('<style id="v450-clean">') && html.indexOf('<script id="v451-overlap">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v450 뒤 · 다크 앞)');
+  if (!/@media \(max-width:1024px\)\{[^{}]*#v208Nav#v208Nav\{background:#FFFFFF!important\}/.test(st)) bad.push('① 아래 탭 불투명');
+  if (!/#dealMapPanel\{height:max\(360px,calc\(100svh - var\(--v451-hb,64px\) - 8px\)\)!important\}/.test(st)) bad.push('② 지도 칸 높이 = 화면 - 머리줄');
+  if (!/#dealMapPanel>\.cmp-map-toolbar\{position:absolute!important/.test(st)) bad.push('② 비교표 보기 지도 위');
+  if (!/#ctaBtn\.v451-quiet:focus-visible\{outline:none!important\}/.test(st)) bad.push('③ 코드 초점 테두리 없음');
+  if (!/e\.key === 'Tab'/.test(sc) || !/classList\.remove\('v451-quiet'\)/.test(sc)) bad.push('③ Tab 초점은 그대로');
+  if (!/#savedHomes233 li strong\.is-over\{background:none!important;padding-left:0!important;padding-right:0!important\}/.test(st)) bad.push('④ 담아 둔 집 높음 칩 글자만');
+  if (/fetch\(|apt-price|gtag|tr\(/.test(sc)) bad.push('조회 · 기록 없음');
+  ok(!bad.length, 'v451 겹침 정리 — 아래 탭 불투명 · 휴대폰 지도 칸 = 화면 - 머리줄(들어오면 올림) · 비교표 보기 지도 위 · 코드 초점 계산하기 테두리 없음(Tab은 그대로) · 담아 둔 집 높음 칩 글자만 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3781,6 +3798,49 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
           ||btns.some(b=>b.bw!=='1px'||b.bs!=='none'||(light?b.bg!=='rgb(255, 255, 255)':lum(b.bg)>0.1))
           ||on.some(o=>o.bs!=='none'||o.bw!=='1px'||(light?o.bg!=='rgb(244, 247, 255)':lum(o.bg)>0.1))||!r.title.active||r.title.outline!=='none';});
       ok(!bad.length, `v450 정갈한 화면 실측(합성 실거래) — 금액 칩 ${r450[0].home.chips.length+r450[0].map.chips.length+r450[0].cmp.chips.length}개 면 없음 · 대비 4.5+ · 단추 ${r450[0].home.btns.length+r450[0].map.btns.length+r450[0].cmp.btns.length}개 흰 바탕 + 1px 선 · 담김 옅은 면 · 비교 탭 제목 초점 테두리 없음 · 390/1264/다크 오류 없음`, JSON.stringify(r450).slice(0,3000));
+    }
+    // v451 — 겹침 정리 실측(합성 실거래 · 가짜 지도): ① 390×695 · 390×844 밝게 · 390×695 다크 — 아래 탭 배경 불투명(알파 1)
+    //   ② 지도 보기로 들어오면 스크롤 없이 지도 칸 위 = 머리줄 아래 8(±4) · 지도 칸 아래 = 화면 끝(±2) · 가격 범위 칸은 지도 칸 아래쪽 절반 ·
+    //      「비교표 보기」는 지도 칸 위 20px 안 · 단지/동네 시세 전환과 안 겹침 · 가로 넘침 없음 / ③ 입력 끝(소득 칸 Enter) → 계산하기 초점 · 테두리 없음 → Tab으로 다시 오면 테두리 solid
+    {
+      const r451=[];
+      for(const [H,dark] of [[695,false],[844,false],[695,true]]){
+        const c=await browser.newContext({viewport:{width:390,height:H},isMobile:true,hasTouch:true,colorScheme:dark?'dark':'light',reducedMotion:'reduce'});const q=await c.newPage();const er=[];q.on('pageerror',e=>er.push(e.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='oapi.map.naver.com')return route.fulfill({contentType:'text/javascript',body:FAKE_NAVER_338});if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){const l=u.searchParams.get('lawd')||'';return route.fulfill({json:{ok:true,items:Array.from({length:24},(_,i)=>({name:'검증'+l.slice(-3)+'단지'+(i%8),dong:['금호동2가','옥수동','행당동'][i%3],jibun:String(100+i%8),areaM2:[59,84,74][i%3],amountMan:150000+((i*37)%12)*6000,buildYear:2010,floor:5,y:2026,m:11,d:1+(i%27)})),total:24}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:160000,income:30000,sgg:'11200',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);
+          cmpStore([{name:'검증200단지1',dong:'옥수동',lawd:'11200',areaM2:59,amountMan:235100,y:2026,m:11,d:3}].map(cmpSnap));if(typeof cmpSync==='function')cmpSync();});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(500);
+        const ov451=await q.evaluate(()=>{const e=document.querySelector('#savedHomes233 li strong.is-over');if(!e||!e.getClientRects().length)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,pl:c.paddingLeft,col:c.color};});
+        const m=await q.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));window.yk208Navigate('map');await wait(900);const mt=document.getElementById('dealMapTab');if(mt&&mt.getClientRects().length)mt.click();await wait(900);
+          const R=e=>e?e.getBoundingClientRect():null;const nav=document.getElementById('v208Nav');const bg=getComputedStyle(nav).backgroundColor;const a=bg.startsWith('rgba')?+bg.split(',')[3].replace(')',''):1;
+          const hb=R(document.querySelector('#app .appbar')).bottom,p=R(document.getElementById('dealMapPanel')),d=R(document.querySelector('#dealMapPanel .v443-dock')),t=R(document.querySelector('#dealMapPanel>.cmp-map-toolbar')),l=R(document.getElementById('dealMapLayer'));
+          const ov=(x,y)=>x&&y&&x.left<y.right&&y.left<x.right&&x.top<y.bottom&&y.top<x.bottom;
+          return {alpha:a,hb:Math.round(hb),pt:Math.round(p.top),pb:Math.round(p.bottom),h:innerHeight,dt:Math.round(d.top),tt:t?Math.round(t.top):-1,tov:ov(t,l),sw:document.documentElement.scrollWidth};});
+        m.ov=ov451;m.ok=!!ov451&&ov451.bg==='rgba(0, 0, 0, 0)'&&ov451.pl==='0px'&&m.alpha===1&&Math.abs(m.pt-m.hb-8)<=4&&Math.abs(m.pb-m.h)<=2&&m.dt>=m.pt+(m.pb-m.pt)/2&&m.tt>=m.pt&&m.tt<=m.pt+20&&!m.tov&&m.sw<=390&&!er.length;m.H=H;m.dark=dark;m.er=er;r451.push(m);
+        await c.close();
+      }
+      ok(r451.every(m=>m.ok), 'v451 아래 탭 불투명 · 휴대폰 지도 칸 = 머리줄 아래 ~ 화면 끝(들어오면 올림) · 가격 범위 칸 아래쪽 · 비교표 보기 지도 위 오른쪽(겹침 없음) · 담아 둔 집 높음 칩 면 없음 — 390×695 · 390×844 · 다크(합성 실거래 · 가짜 지도)', JSON.stringify(r451));
+      const c2=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p2=await c2.newPage();
+      await p2.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+        const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+      await p2.goto('http://yeongkkeul.test/'); await p2.evaluate(()=>document.fonts.ready);
+      await p2.locator('#welcomeStart232').click();
+      await p2.getByRole('button',{name:'매수 지역'}).first().click(); await p2.getByRole('button',{name:'서울',exact:true}).first().click();
+      await p2.locator('.pick330 [data-pick="11440"]').click(); await p2.locator('#qClose').click(); await p2.waitForTimeout(700);
+      await p2.locator('#houseSeg [data-house="none"]').click(); await p2.waitForTimeout(800);
+      await p2.keyboard.type('20000'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(200);
+      await p2.keyboard.type('7000'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(700);
+      await p2.locator('#debtNone').click(); await p2.waitForTimeout(800);
+      await p2.locator('#main-income').focus(); await p2.keyboard.press('Backspace'); await p2.keyboard.type('0'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(500);
+      const o1=await p2.evaluate(()=>({f:document.activeElement&&document.activeElement.id,o:getComputedStyle(document.getElementById('ctaBtn')).outlineStyle}));
+      await p2.keyboard.press('Shift+Tab'); await p2.keyboard.press('Tab'); await p2.waitForTimeout(100);
+      const o2=await p2.evaluate(()=>({f:document.activeElement&&document.activeElement.id,o:getComputedStyle(document.getElementById('ctaBtn')).outlineStyle}));
+      ok(o1.f==='ctaBtn'&&o1.o==='none'&&o2.f==='ctaBtn'&&o2.o==='solid', 'v451 입력 끝 → 계산하기 초점은 테두리 없음(두 겹으로 안 보임) · Tab으로 오면 테두리 그대로', JSON.stringify([o1,o2]));
+      await c2.close();
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
