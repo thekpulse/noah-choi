@@ -1714,6 +1714,56 @@ const V423_PAGES = {'switch-home-timing':'1주택자 갈아타기 — 먼저 팔
   if (/fetch\(|apt-price|gtag|tr\(/.test(sc)) bad.push('조회 · 기록 없음');
   ok(!bad.length, 'v451 겹침 정리 — 아래 탭 불투명 · 휴대폰 지도 칸 = 화면 - 머리줄(들어오면 올림) · 비교표 보기 지도 위 · 코드 초점 계산하기 테두리 없음(Tab은 그대로) · 담아 둔 집 높음 칩 글자만 · 다크 앞', bad.join(', '));
 }
+// 138) v452 — 소개 페이지 보강(애드센스 「가치가 별로 없는 콘텐츠」 재반려 대응 · 오너 「응 계속해서 해줘」 2026-12-19):
+//      「숫자를 확인하는 방법」(#verify) · 「업데이트 기록」(#changelog). 글 목록에 있는 글은 모두 업데이트 기록에 있어야 한다(새 글을 만들면 기록에도 한 줄).
+//      기록의 링크는 실제 파일로 열리고 확장자 없는 주소 · 날짜는 YYYY.MM.DD이고 새것이 위.
+{
+  const ab = read('about.html'), art = read('articles.html');
+  const bad = [];
+  const ver = (ab.match(/<section id="verify"><h2>숫자를 확인하는 방법<\/h2>[\s\S]*?<\/section>/) || [''])[0];
+  const log = (ab.match(/<section id="changelog"><h2>업데이트 기록<\/h2>[\s\S]*?<\/section>/) || [''])[0];
+  if (!ver || !/출처를 찾지 못한 값은 넣지 않습니다/.test(ver) || !/자동 검사가 글 속 숫자를 다시 계산/.test(ver)) bad.push('숫자를 확인하는 방법');
+  if (!log) bad.push('업데이트 기록 없음');
+  if (!(ab.indexOf('<section id="verify">') < ab.indexOf('<section id="changelog">') && ab.indexOf('<section id="changelog">') < ab.indexOf('<section id="contact">'))) bad.push('순서(원칙·자료 → 확인 방법 → 기록 → 문의)');
+  const links = [...log.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  for (const h of links) { if (!/^\/[a-z0-9-]+$/.test(h) || !exists(h.slice(1) + '.html')) bad.push('링크 ' + h); }
+  const listed = [...new Set([...art.matchAll(/<a href="\/([a-z0-9-]+)"><strong>/g)].map(m => m[1]))];
+  const miss = listed.filter(g => g !== 'about' && !links.includes('/' + g));
+  if (listed.length < 20 || miss.length) bad.push('글 목록에 있는데 기록에 없음 ' + miss.join(','));
+  const dates = [...log.matchAll(/<td>(\d{4})\.(\d{2})\.(\d{2})<\/td>/g)].map(m => +(m[1] + m[2] + m[3]));
+  if (dates.length < 5 || dates.some((d, i) => i && d > dates[i - 1])) bad.push('날짜 순서');
+  if (!/업데이트 2026\.12\.19 · 운영 noahchoi/.test(ab) || !read('sitemap.xml').includes('<loc>https://www.myhome-price.com/about</loc><lastmod>2026-12-19</lastmod>')) bad.push('바닥 업데이트일 · sitemap lastmod');
+  ok(!bad.length, `v452 소개 페이지 — 숫자를 확인하는 방법 · 업데이트 기록(글 목록 ${listed.length}편 모두 · 링크 ${links.length}개 실제 파일 · 새것이 위) · 바닥 · sitemap 날짜`, bad.join(', '));
+}
+// 139) v453 — 결과 홈 「자금」 현금 줄 → 「내 조건」 현금 칸(오너 2026-12-19 「계속」 · 편의성 권장안): p.f-cash를 같은 class 단추로 · 꺾쇠는 v415 대출 줄과 같은 그림 ·
+//      누르면 yk208Navigate('conditions') + #main-cash 초점(누름 안에서) · 새 문구/색 없음 · 조회/기록 없음 · 다크 앞
+{
+  const st = ((html.match(/<style id="v453-cash-edit">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sc = ((html.match(/<script id="v453-cash-edit">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<style id="v453-cash-edit">') > html.indexOf('<script id="v451-overlap">') && html.indexOf('<script id="v453-cash-edit">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v451 뒤 · 다크 앞)');
+  if (!/button\.f-cash \.f-v::after\{content:""!important;[^}]*border-right:2px solid #5F6B7D;border-bottom:2px solid #5F6B7D;transform:rotate\(-45deg\)\}/.test(st)) bad.push('꺾쇠 = 대출 줄 그림');
+  if (!/b\.className = p\.className/.test(sc) || !/p\.replaceWith\(b\)/.test(sc)) bad.push('같은 class 단추로 바꿈');
+  if (!/yk208Navigate\('conditions'\)/.test(sc) || !/getElementById\('main-cash'\)/.test(sc) || !/\.focus\(/.test(sc)) bad.push('내 조건 현금 칸 초점');
+  if (/fetch\(|apt-price|gtag|localStorage|\btr\(/.test(sc)) bad.push('조회 · 기록 없음');
+  ok(!bad.length, 'v453 홈 현금 줄 → 내 조건 현금 칸(같은 class 단추 · 대출 줄과 같은 꺾쇠 · 초점) · 조회/기록 없음 · 다크 앞', bad.join(', '));
+}
+// 140) v454 — 읽기 다듬기(오너 2026-12-19 「좀 더 읽을만한, 사용할만한, 디자인적으로 훌륭한 걸」 → 시안 → 12.20 「계속」): ① 「사면」 줄 머리 + 세 숫자 칸(글자 그대로 · 요소로만 감쌈)
+//      ② 11 · 12px → 13px · 단지 보조 줄 14px · 회색 두 가지(#465262 · #5F6B7D) ③ 비교표 모두 「미확인」인 줄 숨김 · 다크 앞 · 조회/기록 없음
+{
+  const st = ((html.match(/<style id="v454-read">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sc = ((html.match(/<script id="v454-read">[\s\S]*?<\/script>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  if (!st || !sc || !(html.indexOf('<style id="v454-read">') > html.indexOf('<script id="v453-cash-edit">') && html.indexOf('<script id="v454-read">') < html.indexOf('<style id="v401-dark">'))) bad.push('덩어리 자리(v453 뒤 · 다크 앞)');
+  const greys = [...new Set((st.match(/color:#[0-9A-F]{6}/gi) || []).map(x => x.slice(7).toUpperCase()))];
+  if (greys.filter(g => !['465262','5F6B7D','192332','2458FF','C2410C'].includes(g)).length) bad.push('글자 색은 회색 두 가지 + 먹색 · 파랑 · 주황만: ' + greys.join(','));
+  if (/font-size:(1[0-2]|[0-9])px/.test(st) || !/font-size:var\(--t7\)/.test(st) || !/font-size:var\(--t6\)/.test(st)) bad.push('글자 크기는 스케일 · 13px 미만 없음');
+  if (!/v208Nav button:not\(\[aria-current="page"\]\) span/.test(st)) bad.push('아래 탭 고른 칸 파랑 그대로');
+  if (!/p\.textContent!==before\)\{ p\.textContent=before; return; \}/.test(sc) || !/dataset\.fit416=p\.innerHTML/.test(sc)) bad.push('① 글자 그대로(다르면 되돌림) · v416 재처리 막음');
+  if (!/textContent\.trim\(\)==='미확인'/.test(sc) || !/#cmpBody tr\.v454-empty\{display:none!important\}/.test(st)) bad.push('③ 모두 미확인인 줄 숨김');
+  if (/fetch\(|apt-price|gtag|localStorage|\btr\(/.test(sc)) bad.push('조회 · 기록 없음');
+  ok(!bad.length, 'v454 읽기 다듬기 — 사면 줄 세 숫자 칸(글자 그대로) · 13px 미만 없음 · 단지 보조 줄 14px · 회색 두 가지 · 비교표 모두 미확인 줄 숨김 · 다크 앞', bad.join(', '));
+}
 // 94) v405 — 목록 줄 비율을 금액 옆 괄호로(오너 「30억이면 (%)가 낫지 않아? 위아래다」) · 좁은 화면 한 줄 맞춤 · 결과 아래(이미지 저장 ~ 더 알아보기) D2 · 공유 미리보기 그림 새로
 {
   const c405a = ((html.match(/<style id="v405-flow-inline">[\s\S]*?<\/style>/) || [])[0] || '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2255,7 +2305,7 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
         await page.setViewportSize({width,height:844}); await page.waitForTimeout(150);
         const h354=await page.evaluate(()=>{const m=document.getElementById('easyMarket'),c=document.getElementById('heroContext').getBoundingClientRect(),o=document.getElementById('marketOpen').getBoundingClientRect();
           return {tab:document.querySelector('[data-v208-tab="map"]').innerText.trim(),h:Math.round(m.getBoundingClientRect().height),same:o.top<c.bottom&&c.top<o.bottom,right:o.left>=c.right,below:o.top>=c.bottom-1&&o.width>=m.getBoundingClientRect().width-60,   /* v369 — 374px 이하는 버튼이 문장 아래 전체 폭 */ txt:c.height>0,doc:document.documentElement.scrollHeight,reach:!!document.getElementById('reach328').getClientRects().length,over:document.documentElement.scrollWidth>innerWidth+1};});
-        ok(h354.tab==='실거래' && h354.h<=(width<360?820:740) /* v416 — 그래프 위 큰 숫자 · 그래프 57 → 112px · 대표 거래 줄을 목록 줄 모양(3줄)으로 → 약 95px 길어짐(390: 620 이하 → 713 · 320: 775). 오너 「그림 임팩트」 · 「통일성 · 줄바꿈」. 옛 한도 760/620 */ /* v408 — 실거래 카드에 대표 거래 3건 · 「사면」 한 줄 · 25개 구 단추가 들어와 높이 290 → 620(320px 760). 옛 한도 290/320 */ && (width<375 ? h354.below : (h354.same && h354.right)) && h354.txt && !h354.reach && !h354.over && (width>=960 || h354.doc<=2600) /* v408·v409 — ④ 대표 거래 3건 · 「사면」 한 줄 · 25개 구 단추로 홈이 길어짐(390: 1962 → 2337 · 320: 2117 → 2548 · 합성 자료 5건 기준). ⑤ 카드는 v409에서 뺌(오너 「홈이 너무 길다」). 옛 한도 2150 */ /* v404 — D2 목록 줄 4개(현금 · 대출 · 집값 · 부대비용)로 홈이 약 180px 길어짐(390: 1795 → 1965 · 320: 1845 → 2098) — 오너가 시안 D2로 고름. 옛 한도 1850 */, `v354·v358·v363 ${width}px 홈 — 탭 「실거래」 · 실거래 비교(「4」 + 미니 분포 + 요약 옆 버튼) · 25개 구 카드 없음`, JSON.stringify(h354));
+        ok(h354.tab==='실거래' && h354.h<=(width<360?860:780) /* v454 — 「사면」 줄을 머리 + 세 숫자 칸으로(오너 시안 승인 12.20) → 약 37px 길어짐(390 · 1264: 750 · 753 · 320: 세 번째 칸이 다음 줄이라 840). 옛 한도 820/740 */ /* v416 — 그래프 위 큰 숫자 · 그래프 57 → 112px · 대표 거래 줄을 목록 줄 모양(3줄)으로 → 약 95px 길어짐(390: 620 이하 → 713 · 320: 775). 오너 「그림 임팩트」 · 「통일성 · 줄바꿈」. 옛 한도 760/620 */ /* v408 — 실거래 카드에 대표 거래 3건 · 「사면」 한 줄 · 25개 구 단추가 들어와 높이 290 → 620(320px 760). 옛 한도 290/320 */ && (width<375 ? h354.below : (h354.same && h354.right)) && h354.txt && !h354.reach && !h354.over && (width>=960 || h354.doc<=2600) /* v408·v409 — ④ 대표 거래 3건 · 「사면」 한 줄 · 25개 구 단추로 홈이 길어짐(390: 1962 → 2337 · 320: 2117 → 2548 · 합성 자료 5건 기준). ⑤ 카드는 v409에서 뺌(오너 「홈이 너무 길다」). 옛 한도 2150 */ /* v404 — D2 목록 줄 4개(현금 · 대출 · 집값 · 부대비용)로 홈이 약 180px 길어짐(390: 1795 → 1965 · 320: 1845 → 2098) — 오너가 시안 D2로 고름. 옛 한도 1850 */, `v354·v358·v363 ${width}px 홈 — 탭 「실거래」 · 실거래 비교(「4」 + 미니 분포 + 요약 옆 버튼) · 25개 구 카드 없음`, JSON.stringify(h354));
       }
       await page.setViewportSize({width:390,height:844});
       await page.locator('#marketOpen').click(); await page.waitForTimeout(300);
@@ -3841,6 +3891,62 @@ if(process.env.YK_PLAYWRIGHT_PATH && process.env.YK_CHROMIUM_PATH){
       const o2=await p2.evaluate(()=>({f:document.activeElement&&document.activeElement.id,o:getComputedStyle(document.getElementById('ctaBtn')).outlineStyle}));
       ok(o1.f==='ctaBtn'&&o1.o==='none'&&o2.f==='ctaBtn'&&o2.o==='solid', 'v451 입력 끝 → 계산하기 초점은 테두리 없음(두 겹으로 안 보임) · Tab으로 오면 테두리 그대로', JSON.stringify([o1,o2]));
       await c2.close();
+    }
+    // v453 — 홈 현금 줄 실측(320 · 390 밝게 · 390 다크 · 1264): 현금 줄 = 단추 · 꺾쇠 보임 · 현금 · 대출 · 집값 · 부대비용 금액 오른쪽 끝 같음 · 가로 넘침 없음 ·
+    //   누르면 결과가 닫히고(내 조건) #main-cash 초점 · 칸이 머리줄 아래 ~ 아래 탭 위에 보임
+    {
+      const r453=[];
+      for(const [W,dark] of [[320,false],[390,false],[390,true],[1264,false]]){
+        const c=await browser.newContext({viewport:{width:W,height:W<960?844:900},isMobile:W<960,hasTouch:W<960,colorScheme:dark?'dark':'light',reducedMotion:'reduce'});const q=await c.newPage();const er=[];q.on('pageerror',e=>er.push(e.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({json:{ok:false,items:[],total:0}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:160000,income:30000,sgg:'11200',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForTimeout(700);
+        const m=await q.evaluate(()=>{const g=s=>document.querySelector('#flow358 '+s);const cash=g('.f-cash');const a=getComputedStyle(cash.querySelector('.f-v'),'::after');
+          return {tag:cash.tagName,chev:a.content==='""'&&a.borderRightWidth==='2px'&&a.display!=='none',rights:['.f-cash','.f-loan','.f-price','.f-cost'].map(s=>Math.round(g(s+' .f-v').getBoundingClientRect().right)),sw:document.documentElement.scrollWidth,vw:innerWidth};});
+        await q.locator('#flow358 .f-cash').click(); await q.waitForTimeout(500);
+        const a=await q.evaluate(()=>{const c=document.getElementById('main-cash');const r=c.getBoundingClientRect();const nav=document.getElementById('v208Nav');const nt=nav&&nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;const hb=document.querySelector('#app .appbar').getBoundingClientRect().bottom;
+          return {focus:document.activeElement&&document.activeElement.id,res:document.getElementById('result').hidden,top:Math.round(r.top),bottom:Math.round(r.bottom),hb:Math.round(hb),nt:Math.round(nt)};});
+        m.a=a;m.W=W;m.dark=dark;m.er=er;
+        m.ok=m.tag==='BUTTON'&&m.chev&&Math.max(...m.rights)-Math.min(...m.rights)<=1&&m.sw<=m.vw&&a.focus==='main-cash'&&a.res&&a.top>=a.hb&&(W>=960||a.bottom<=a.nt)&&!er.length;
+        r453.push(m); await c.close();
+      }
+      ok(r453.every(m=>m.ok), 'v453 홈 현금 줄 단추 · 꺾쇠 · 네 줄 금액 오른쪽 끝 같음 · 누르면 내 조건 현금 칸 초점(보이는 자리) — 320 · 390 · 다크 · 1264', JSON.stringify(r453));
+    }
+    // v454 — 읽기 다듬기 실측(합성 실거래 · 비교함 2곳 · 준공연도/세대수 없음): 390 밝게 · 320 밝게 · 390 다크 —
+    //   ① 사면 줄 글자 = dealAfford 문장(그대로) · 세 칸 · 390은 세 칸 같은 줄 · 값 16px · 이름표 #5F6B7D(다크 제외) · 가로 넘침 없음
+    //   ② 홈 · 실거래 · 비교에서 보이는 글자 13px 미만 = 담아 둔 집 번호 동그라미뿐 · 대표 거래 보조 줄 14px / ③ 비교표 「준공연도」 「세대수」 줄 숨김 · 「전용면적」 줄 보임
+    {
+      const r454=[];
+      for(const [W,dark] of [[390,false],[320,false],[390,true]]){
+        const c=await browser.newContext({viewport:{width:W,height:844},isMobile:true,hasTouch:true,colorScheme:dark?'dark':'light',reducedMotion:'reduce'});const q=await c.newPage();const er=[];q.on('pageerror',e=>er.push(e.message));
+        await q.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='yeongkkeul.test')return route.abort();
+          if(u.pathname==='/api/apt-price'){const ymd=+u.searchParams.get('ymd');const m=ymd%100;return route.fulfill({json:{ok:true,items:[0,1,2,3,4,5,6,7].map(i=>({name:'검증단지'+i,dong:'검증동',jibun:String(i),areaM2:[59,84,84,74,59,84,114,84][i],amountMan:[31000,36000,38000,39500,42000,45000,52000,35000][i]+(m%3)*300,buildYear:2010+i,floor:5+i,y:Math.floor(ymd/100),m,d:1+i})),total:8}});}
+          if(u.pathname.startsWith('/api/'))return route.fulfill({status:404,json:{}});
+          const file=path.resolve(ROOT,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:''});return route.fulfill({path:file});});
+        await q.goto('http://yeongkkeul.test/'); await q.evaluate(()=>document.fonts.ready);
+        await q.evaluate(()=>{Object.assign(S,{cash:30000,income:8000,sgg:'11590',sido:'서울특별시',group:'seoul',houseStatus:'none',debtMonthly:0,lockedPrice:null});showResult(false);});
+        await q.waitForFunction(()=>DEAL.status!=='loading',null,{timeout:10000}).catch(()=>{}); await q.waitForTimeout(900);
+        await q.evaluate(()=>{cmpStore([{name:'검증단지3',dong:'검증동',lawd:'11590',areaM2:74,amountMan:39500,y:2026,m:11,d:3},{name:'검증단지1',dong:'검증동',lawd:'11590',areaM2:84,amountMan:36000,y:2026,m:11,d:2}].map(cmpSnap));if(typeof cmpSync==='function')cmpSync();});
+        await q.waitForTimeout(600);
+        const small=()=>q.evaluate(()=>{const out=[];const w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const e=n.parentElement;if(!e.getClientRects().length)continue;const b=e.getBoundingClientRect();if(b.width<2||b.height<2)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0||cs.clipPath.startsWith('inset(50%')||cs.clip==='rect(0px, 0px, 0px, 0px)')continue;const fs=parseFloat(cs.fontSize);if(fs>0&&fs<13&&!e.closest('.sh233-number,svg,.sr-only,#reportCard,#cmpReportCard'))out.push(fs+':'+n.textContent.trim().slice(0,10));}return out;});
+        const m=await q.evaluate(()=>{const f=document.getElementById('heroFit408'),rows=window.__ykHeroRows(DEAL.lastPrice),x=rows[0],a=x?dealAfford(x.amountMan,x.lawd):null;
+          const bal=a?(a.gap>0?'현금 '+formatWon(a.gap*10000)+' 부족':a.gap<0?'현금 '+formatWon(-a.gap*10000)+' 여유':'추가 현금 0원'):'';
+          const want=a?(x.name+' 거래가로 사면 필요한 현금 '+formatWon(a.C*10000)+' · '+bal+' · 월 '+formatWon(a.M*10000)):'';
+          const cells=[...f.querySelectorAll('.v454-cell')];const tops=cells.map(c=>Math.round(c.getBoundingClientRect().top));
+          const sub=document.querySelector('#heroDeals .hd-sub');
+          return {text:f.textContent.replace(/\s+/g,' ').trim()===want.replace(/\s+/g,' ').trim(),fit:f.classList.contains('v454-fit'),cells:cells.length,nw:f.querySelectorAll('.nw416').length,oneRow:new Set(tops).size===1,
+            val:cells.map(c=>getComputedStyle(c.querySelector('strong')).fontSize),lab:cells.map(c=>getComputedStyle(c.querySelector('i')).color),sub:sub?getComputedStyle(sub).fontSize:'-',sw:document.documentElement.scrollWidth};});
+        m.smallHome=await small();
+        await q.evaluate(()=>window.yk208Navigate('map')); await q.waitForTimeout(900); m.smallMap=await small();
+        await q.evaluate(()=>window.yk208Navigate('compare')); await q.waitForTimeout(900); m.smallCmp=await small();
+        m.rows=await q.evaluate(()=>{const vis=t=>{const k=[...document.querySelectorAll('#cmpBody tr.cmp-k')].find(r=>r.textContent.includes(t));return k?!!k.getClientRects().length&&!!k.nextElementSibling.getClientRects().length:null;};return {y:vis('준공연도'),u:vis('세대수'),a:vis('전용면적')};});
+        m.W=W;m.dark=dark;m.er=er;
+        m.ok=m.text&&m.fit&&m.cells===3&&m.nw===3&&(W<360||m.oneRow)&&m.val.every(v=>v==='16px')&&(dark||m.lab.every(v=>v==='rgb(95, 107, 125)'))&&m.sub==='14px'&&m.sw<=W&&!m.smallHome.length&&!m.smallMap.length&&!m.smallCmp.length&&m.rows.y===false&&m.rows.u===false&&m.rows.a===true&&!er.length;
+        r454.push(m); await c.close();
+      }
+      ok(r454.every(m=>m.ok), 'v454 읽기 다듬기 — 사면 줄 글자 그대로 · 세 칸(390 한 줄) · 값 16px · 이름표 #5F6B7D · 13px 미만 글자 없음(홈 · 실거래 · 비교) · 대표 거래 보조 줄 14px · 비교표 미확인 줄 숨김 · 넘침 없음 — 390 · 320 · 다크(합성 실거래)', JSON.stringify(r454));
     }
     // v436 — 입력 화면 진행 막대 실측(390 · 1264 다크 · 390 밝음, 2/5 입력): 다크 트랙은 바탕보다 밝고 대비 1.15 이상 · 채움은 트랙과 3 이상 · 바탕과 3 이상 / 밝은 모드는 원래 색
     //   (v435: 다크 트랙 #0B0F14 — 바탕 #13171C보다 어두워 대비 1.07 → 0%일 때 막대가 안 보임)
